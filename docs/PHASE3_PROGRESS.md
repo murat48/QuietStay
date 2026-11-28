@@ -171,8 +171,9 @@ of the spec, the rest at the second review of `def5eb6`.
 
 | Item | Testnet | Mainnet | Source / command |
 | --- | --- | --- | --- |
-| Rights contract | | | |
-| Other contracts (if any) | | | |
+| Rights contract | | **`CCX2EEVMWOWHY65NOZBZACBIVR2ICNE2G4F56Z5Q2RHAADS5QW7ZPO3C`** | Step 6 (2026-11-28): upload `f9302ebe…dcf7`, deploy `7f0259a2…40b7`; runs `76d69e79…dddde`, VK hash `55ce858f…b1de` |
+| Other contracts (if any) | | web-auth **`CBB42IY74EUFEDFIPO5CJD5K2KGUT4I3WZK3ISG74PA6V3FB3OPZI5NM`** (admin the unauthorizable `CDA2IFOT…33G2`), verifier **`CCKJLWZ4FNJR4TUE2UKML33Z64Q4MTHSKRZQMRZRPEL53KA7BSAUDT6F`** (OZ `e63a030d…`) | Step 6 (2026-11-28) |
+| Mainnet accounts (Step 6) | | issuer `GA6IZVBLAAOXPC3LAG4NPU242RAY4DV52QOA7R2STHJWY6EOWXTPQO2M`, arbiter `GARCWM5F3DSFZIVDRUEJGXI2M57PQVI2SSWUA2QDMTMESSAPTVTUF7II`, fee `GAFUKNHZH75WFSKROERLTKGBXRDP7ZYHKMIQPVJ5CICSYX32VFB67NS4`, owner `GCOZRJHTJCFIM6ANUB3KF7JPZ2QZUP6TUSEHNH3HAZCV5EDYJXAYA4SN`, buyer `GCITTASSRWQK7NZAUPDNJGN2E3PZTGQM25CAQTNB2YJP4NCOFKS5Y35C`, renter `GCLWFIHSNIJTJCEPUZBJKH77EHCQOLLZ75SU7PXWIEUZAIHNUZYKPFXW` | your `qs-main-*` CLI identities (public keys pasted by you); MAINNET_SETUP.md Parts 1–4 checks all passed 2026-11-28 |
 | USDC contract | `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` | `CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75` | Circle issuers (developers.circle.com/stablecoins/usdc-contract-addresses) → `stellar contract id asset --asset USDC:<issuer>` |
 | Arbiter account | `GACLONYVHKPB4BG3QUWMKG4LAKTRYKM4CFLBF4VTBAF5773X4UYZEEZC` (`qs-arbiter`, created by you) | | `stellar keys public-key qs-arbiter` (2026-11-20) |
 | **Step 3 rights contract (fixed)** | `CA4B3MIZLWO6NLDOBOZGGXLFTERQN6A76CCYZYGAR7FHJ56I74APPV73` | | `scripts/deploy.sh` (2026-11-20): upload `837df69a0adbbb01119967e8a5bcdda494c7c050238c5d7159a4a5de2bbd7ecd`, deploy `36aaabf9d7a2dae7e9e2bec3d4156c7714626e3827868afa049a44fb23544773`. Read back: arbiter `GACLONYV…EEZC`, usdc `CBIELTK6…DAMA`, max_payment 1000000000, issuer `GBNBWXSC…YUBE`, on-chain WASM `c7473e8e…6b6b` |
@@ -2466,11 +2467,58 @@ of the spec, the rest at the second review of `def5eb6`.
     arbiter (rehearsed this morning on escrow #4).
 
 ### Step 6 — Mainnet deployment
-- Date:
-- Branch / commit:
-- Contract addresses:
-- Tx hashes:
-- Open:
+- Date: 2026-11-28, after your written GO. You ran every command in your own
+  terminal (MAINNET_SETUP.md Part 5, each through `mainnet-sign-submit.sh
+  --network mainnet`); I prepared them and read the results from the chain.
+- Branch / commit: `phase3` at `ff1ed49` (pushed by you before the deploy).
+- **Accounts first (Parts 1–4, all checks passed):**
+  - Six `qs-main-*` CLI identities (file store, since WSL has no secure
+    store). Owner, buyer and renter imported into Freighter for the browser
+    flows. You also keep issuer, arbiter and fee in Freighter for the pilot
+    (your decision); Step 7's docs say so.
+  - The first renter key (`GDH44O7X…PD2D`) was shown to me through an editor
+    selection; you replaced it before anything was sent to it. It was never
+    funded.
+  - Funding: 149.45 XLM from your exchange to the issuer, then
+    `create_account`s of 2 / 5 / 3 / 22 / 22 XLM; `mainnet-test` down to
+    exactly 1 XLM (tx `ceeddc85…1cee`, 8.0000900 XLM to the issuer).
+  - USDC: Circle trustlines on owner, buyer and renter from Freighter;
+    Freighter's swap gave 2.0331300 USDC each (total 4.0662600 ≤ 5).
+    `check-mainnet-setup.ts` now accepts at least the planned 2 (`ff1ed49`).
+    USDC trustlines you added on issuer, arbiter and fee were removed again.
+  - Address-poisoning bots sent 0.0001 XLM from look-alike addresses to every
+    new account within seconds. Never copy an address from history.
+- **Contract addresses:** rights `CCX2EEVMWOWHY65NOZBZACBIVR2ICNE2G4F56Z5Q2RHAADS5QW7ZPO3C`,
+  web-auth `CBB42IY74EUFEDFIPO5CJD5K2KGUT4I3WZK3ISG74PA6V3FB3OPZI5NM`,
+  verifier `CCKJLWZ4FNJR4TUE2UKML33Z64Q4MTHSKRZQMRZRPEL53KA7BSAUDT6F`.
+- **Tx hashes (all successful, source the issuer):**
+
+  | Step | Tx | Charged (XLM) |
+  | --- | --- | ---: |
+  | 5.1 upload rights WASM `76d69e79…` | `f9302ebec809c504bbba526cb9df20651574e82293ddad06fb0961979f46dcf7` | 60.3780635 |
+  | 5.2 upload web-auth WASM `708cacdc…` | `051d68f4d2439f3d95d0079ee8c75f9c9f006e80e67dcb06c62d181eed8e6341` | 2.9912510 |
+  | 5.3 deploy rights | `7f0259a2b936f5b9e632eca8df017983ac564ea17cef83860f796374336940b7` | 0.4282535 |
+  | 5.4 deploy web-auth | `c99af4568e53b82a8127b7e22e18b202c6bf0567afb7d7e2f7f1a6111bc7e9fa` | 0.0298246 |
+  | 5.5 deploy verifier | `b2028cf670e11c428fda78ab2cbfe8af977cfe4497717407bbfdf6162dbc9a86` | 0.0178051 |
+
+  The charges match the checklist's estimates. The issuer holds 39.6054223
+  XLM afterwards.
+- **Check 5 passed** (`evidence/step6/check-deployment-mainnet-2026-11-28.txt`):
+  the WASMs, issuer, arbiter (not the issuer), Circle USDC, max_payment
+  10000000, the VK equal to the committed key field by field, web-auth not
+  upgradable, and every entry live until about 2027-03-28 (the OZ verifier
+  WASM until about 2027-01-31).
+- What happened on the way, none of it sent anything twice:
+  - The first tries of 5.1 and 5.2 were refused by `tx-review` ("fetch
+    failed", the RPC not reachable for a moment) and signed nothing.
+  - 5.1 and 5.2 envelopes had been built together with the same sequence
+    number; 5.2 was rebuilt after 5.1. From then on: build one, sign it, then
+    build the next.
+  - 5.1 got `TxInsufficientFee` twice, and 5.2 and 5.4 timeouts twice; each
+    time the script confirmed the hash was not on chain and re-sent the same
+    signed envelope, and the third send succeeded.
+- Open: Part 6 (the mainnet Vercel project on a temporary host and
+  `check-app-config`), then Step 7.
 
 ### Step 7 — Mainnet pilot, evidence and documentation
 - Date:
