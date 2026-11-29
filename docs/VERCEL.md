@@ -312,8 +312,11 @@ that app off it:
   host; at the move, it becomes `quietstay.app`.
 - **Passkey wallets made before the move stay on the temporary host**: they
   cannot sign on `quietstay.app`. So the pilot's passkey wallets are test
-  wallets: before the move, send their USDC back out (Wallet screen, or any
-  transfer they sign on the temporary host), and make the real ones on
+  wallets. The Wallet screen has no send-out (no withdraw), and the fee
+  route pays only QuietStay calls, so USDC leaves a passkey wallet only as
+  a QuietStay payment. So fund each pilot passkey wallet with exactly what
+  it will spend (1 USDC for one rental or purchase it approves), leave
+  nothing in it before the move, and make the real ones on
   `quietstay.app` after it. Freighter accounts are not affected.
 - Anyone sent to `quietstay.app` for the testnet MVP lands on mainnet from
   then on; the testnet app is `quietstay-rehearsal.vercel.app`. Update any
