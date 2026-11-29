@@ -2603,4 +2603,28 @@ of the spec, the rest at the second review of `def5eb6`.
     - fees current through 2026-12-31;
     - valid until 2027-11-29.
   - I verified it against `issuer()`: every check passed.
-- Open: the owner lists week #1 for rent at 1 USDC, then the rental.
+- **Rental of week #1 (2026-11-29), all in the browser with Freighter.**
+  - The owner listed it for rent at 1 USDC.
+  - The renter's offer: tx
+    `070d03ba91c0a348506d5c45b94671965b8ae8c8e9d32a4215a7c36b7adf8803`,
+    check-in 2026-11-29 19:00 UTC. The first try was refused with #44
+    `InvalidCheckIn`: the form's default check-in, the week's start
+    00:00 UTC, had passed.
+  - The owner accepted: tx
+    `3c0171cf47815810a45dc4f4b6d15110cca70024d479840eaf8d861d80cf53c5`,
+    with an ownership proof. One transaction granted the week to the renter
+    until 2026-12-06 and moved 1 USDC into escrow #1.
+  - On chain:
+    - escrow #1 `Funded`, funded 15:43:48 UTC;
+    - `holder(1)` = the renter, and the owner stays the title holder;
+    - USDC: owner 0, buyer 2.0331300, renter 1.0331300, contract 1.0000000.
+      Total 4.0662600 ≤ 5.
+  - The owner may collect from 2026-11-30 19:00 UTC. The renter may report a
+    problem until then.
+- Open:
+  - Collect escrow #1 after 2026-11-30 19:00 UTC.
+  - The sale (week #2, buyer 1 USDC).
+  - The disputed rental (week #3, the renter's last 1 USDC, the arbiter).
+  - The passkey rental (week #4, 1 USDC from the buyer into the passkey
+    wallet).
+  - The swap.
