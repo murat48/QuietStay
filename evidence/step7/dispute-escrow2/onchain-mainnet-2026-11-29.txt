@@ -1,0 +1,32 @@
+QuietStay Phase 3, Step 7: the disputed rental (escrow #2), resolved by the arbiter on mainnet
+Read from mainnet on 2026-11-29 (UTC) through https://mainnet.sorobanrpc.com and https://horizon.stellar.org.
+
+Rights contract CCX2EEVMWOWHY65NOZBZACBIVR2ICNE2G4F56Z5Q2RHAADS5QW7ZPO3C
+Owner   GCOZRJHTJCFIM6ANUB3KF7JPZ2QZUP6TUSEHNH3HAZCV5EDYJXAYA4SN
+Renter  GCLWFIHSNIJTJCEPUZBJKH77EHCQOLLZ75SU7PXWIEUZAIHNUZYKPFXW
+Arbiter GARCWM5F3DSFZIVDRUEJGXI2M57PQVI2SSWUA2QDMTMESSAPTVTUF7II
+
+Transactions (all SUCCESS)
+  ledger    hash                                                              call             by
+  65736646  1f5fe8914e43ef9145377a5f3df3b23fe6ab45e755e1fb8bcc34ea07773b63bc  accept_rental    owner (escrow #2 funded, 1 USDC)
+  65741010  79ad8091168e15973ca1cbb35da4d4d571ab99aa9ab2a8886f7d33e1c9c00714  report_problem   renter, hash a2f2b070... (1-renter-report.txt)
+  65741017  f9b7417187d9155dd6a3b118f7989ba1ff8e9484e5c3b547072624855f8bc8f2  submit_evidence  renter, hash 91b2b04e... (2-renter-evidence.txt)
+  65741038  355895e9de831250a3723439daf5a60e33ced8ee7b176aa7788e6cf90fadea7a  submit_evidence  owner,  hash 35674fb0... (3-owner-response.txt)
+  65741136  31d924fb4758c12e2bb6760ec7618e7b7bb9d3e4e7e522216d3b5ed9da7be68d  resolve          arbiter (scripts/arbiter-resolve.sh -> mainnet-sign-submit.sh, run by the operator)
+                                                                                                outcome RefundRenter, decision hash 6b3d831b... (4-arbiter-decision.txt)
+  The resolve fee was 0.0071495 XLM, paid by the arbiter. It was submitted 2026-11-29 22:36:18 UTC.
+
+get_escrow(2) after the resolve
+  state            Refunded
+  amount           10000000 (1 USDC)
+  check_in         1795980600 (2026-11-29 19:30 UTC)
+  report_hash      a2f2b070388cb7384d600e59201dadbb6cb21117b46a8fc66ada5d0ace9ed31b
+  renter_evidence  [91b2b04efb1caa2cd231482fbdae5c67a1662edd218720aa42cdd9b2fde56f18]
+  owner_evidence   [35674fb0c2a9db1250bfa0c25e471ca76bcb4fcd1fb7c7b3a041e16d255eb5a5]
+  decision_hash    6b3d831bf5ec1652287446fa7a33ed7e89a68b4acd1bd0aa2a9e656381dc1d4b
+
+Every hash equals the SHA-256 of the file of the same name in this directory (see SHA256SUMS).
+
+USDC after the resolve
+  renter           1.0331300  (was 0.0331300; the 1 USDC came back)
+  rights contract  1.0000000  (escrow #1 only)

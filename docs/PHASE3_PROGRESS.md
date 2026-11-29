@@ -2680,11 +2680,31 @@ of the spec, the rest at the second review of `def5eb6`.
   - Evidence: `evidence/step7/sale-week3-passkey-seller-mainnet-2026-11-29.txt`.
   - This one transaction covers two SOW items: the sale (the right and the
     USDC in one transaction) and the passkey-approved mainnet transaction.
+- **Escrow #2 disputed and resolved by the arbiter (2026-11-29): refunded
+  to the renter.**
+  - The evidence files are samples marked "PILOT SAMPLE", kept in
+    `evidence/step7/dispute-escrow2/` with `SHA256SUMS`. Only their hashes
+    went on chain.
+  - The renter's `report_problem`: `79ad8091…`, hash `a2f2b070…`.
+  - The renter's `submit_evidence`: `f9b74171…`, hash `91b2b04e…`.
+  - The owner's `submit_evidence`: `355895e9…`, hash `35674fb0…`.
+  - The arbiter's `resolve`, RefundRenter: tx
+    `31d924fb4758c12e2bb6760ec7618e7b7bb9d3e4e7e522216d3b5ed9da7be68d`
+    (ledger 65741136).
+    - The decision hash is `6b3d831b…`, the SHA-256 of
+      `4-arbiter-decision.txt`.
+    - You ran `arbiter-resolve.sh --network mainnet` → `mainnet-sign-submit.sh`
+      in your terminal.
+    - `QS_PILOT_ACCOUNTS` also listed the passkey wallet, so the pilot total
+      counted its 1 USDC.
+  - `get_escrow(2)`: `Refunded`, with the report, both evidence hashes and
+    the decision hash on chain.
+  - USDC: renter 1.0331300, contract 1.0000000 (escrow #1 only).
+  - Evidence: `evidence/step7/dispute-escrow2/onchain-mainnet-2026-11-29.txt`.
+  - The app has no arbiter screen, by design: the script is the arbiter's
+    only tool. You asked why on the day, so the evidence guide should say it.
 - Open:
   - Escrow #1: the owner collects after 2026-11-30 19:00 UTC.
-  - Escrow #2: the renter reports a problem before 2026-11-30 19:30 UTC.
-    Then both add evidence, and the arbiter resolves it with
-    `arbiter-resolve.sh` (proposed: refund the renter).
   - Spend the passkey wallet's 1 USDC on a QuietStay payment (a second
     passkey approval, which empties the wallet).
   - The swap.
