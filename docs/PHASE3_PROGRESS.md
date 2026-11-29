@@ -2591,9 +2591,16 @@ of the spec, the rest at the second review of `def5eb6`.
   - Docs: ATTESTATION.md (the two algorithms, the CLI flow), VERCEL.md,
     `config.ts`.
 - Tx hashes: as above.
-- Open:
-  - You push. Vercel redeploys the mainnet app. Then I run
-    `check-app-config` again.
-  - The issuer signs week #1's attestation on `/issue` ("Attest a week
-    already issued", right 1), in the browser that issued it.
-  - Then: the owner lists week #1 for rent at 1 USDC, and the rental.
+- **Deployed and week #1 attested (2026-11-29).**
+  - You pushed, and Vercel redeployed the mainnet app. `check-app-config`
+    passed again, now with `attestations signed with the CLI only (true,
+    cli)`
+    (`evidence/step7/check-app-config-mainnet-2026-11-29-attestations.txt`).
+  - You signed week #1's attestation on `/issue` with `stellar message sign`
+    as `qs-main-issuer`. `GET /api/attestation/1`:
+    - `alg ed25519-sep53`, signed by the issuer;
+    - Marmaris, Mugla, Turkey; 1 bedroom, sleeps 2; sea view, balcony, pool;
+    - fees current through 2026-12-31;
+    - valid until 2027-11-29.
+  - I verified it against `issuer()`: every check passed.
+- Open: the owner lists week #1 for rent at 1 USDC, then the rental.
