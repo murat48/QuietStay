@@ -2636,12 +2636,55 @@ of the spec, the rest at the second review of `def5eb6`.
     `Funded`, funded 16:22:03 UTC, and the week is the renter's until
     2026-12-06.
   - USDC: renter 0.0331300, contract 2.0000000 (escrows #1 and #2).
+- **Your decision (2026-11-29): the passkey wallet is the seller in the
+  sale.** This changes decision 4 of 2026-11-23, where the passkey approved
+  the wallet's creation and the renter's offer.
+  - Why: one passkey approval then moves both the week and the 1 USDC. That
+    is the SOW's passkey-approved mainnet transaction, and the wallet needs
+    no funding first.
+  - The wallet has no withdraw, so its 1 USDC leaves only through a QuietStay
+    payment. Plan: the passkey wallet spends it on a later rental or
+    purchase. That is a second passkey approval, and it empties the wallet
+    before `quietstay.app` moves to the mainnet project.
+- **Sale of week #3 (2026-11-29): passkey seller, Freighter buyer, the right
+  and the USDC in one transaction.**
+  - The passkey wallet `CCJ5THXRWTPIZKTP53ZFQZPE2VGRGEWVYCMPNB2F3HQWJVUL32G6RX6Y`
+    asked on `/issue`. Sample details: Marmaris, Mugla, Turkey; 3 bedrooms,
+    sleeps 6; sea view, balcony, pool, parking.
+  - Issue tx `49c63441d0b796212bbd76243535002751fda69b125d5cccec02d1adb588eada`
+    (ledger 65740463), signed by the issuer with the CLI. Before you signed,
+    I ran `tx-review` on the envelope: `arg 0` was the passkey wallet and
+    there was no reason to refuse. Your first run stopped with
+    "tx-review: fetch failed" (the flaky RPC). Nothing was signed then, and
+    the second run went through. `next_id` 4.
+  - The attestation was signed with the CLI (`ed25519-sep53`). I verified it
+    against `issuer()`: all 10 checks passed.
+  - Passkey (fee account pays): `list` `ee5251f1…`, `unlist` `2fd43e66…`,
+    `list` for sale at 1 USDC `375cae61…`.
+  - Buyer (Freighter): `request_record` `7dbce967…`, then the record
+    exchange through the request and reply links, then `create_sale_offer`
+    `c15f5dba…`.
+  - Passkey accepted: tx
+    `f40ea79d93de0beeaef2e266673a03589814074cf7de64014643f403e5c31850`
+    (ledger 65740641).
+    - `__check_auth` on the wallet ran the passkey verifier `CCKJ…DT6F`, and
+      `verify` returned true.
+    - In the same transaction, USDC `transfer_from` moved 1 USDC from the
+      buyer to the wallet, and the right moved to the buyer (the `transfer`
+      and `sale` events).
+    - The fee was 0.0692819 XLM, paid by the fee account.
+  - On chain after the sale:
+    - `holder(3)` = the buyer;
+    - USDC: passkey wallet 1.0000000, buyer 1.0331300, contract 2.0000000;
+    - fee account 4.6843394 XLM.
+  - Evidence: `evidence/step7/sale-week3-passkey-seller-mainnet-2026-11-29.txt`.
+  - This one transaction covers two SOW items: the sale (the right and the
+    USDC in one transaction) and the passkey-approved mainnet transaction.
 - Open:
   - Escrow #1: the owner collects after 2026-11-30 19:00 UTC.
   - Escrow #2: the renter reports a problem before 2026-11-30 19:30 UTC.
     Then both add evidence, and the arbiter resolves it with
     `arbiter-resolve.sh` (proposed: refund the renter).
-  - The sale (week #3, the buyer pays 1 USDC).
-  - The passkey rental (week #4, 1 USDC from the buyer into the passkey
-    wallet).
+  - Spend the passkey wallet's 1 USDC on a QuietStay payment (a second
+    passkey approval, which empties the wallet).
   - The swap.

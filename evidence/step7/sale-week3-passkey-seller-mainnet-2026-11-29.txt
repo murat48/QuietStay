@@ -1,0 +1,45 @@
+QuietStay Phase 3, Step 7: the mainnet sale of week #3, with a passkey wallet as the seller
+Read from mainnet on 2026-11-29 (UTC) through https://mainnet.sorobanrpc.com and https://horizon.stellar.org.
+Nothing below was signed by the reader; these are reads and simulations with a public key as the source.
+
+Rights contract   CCX2EEVMWOWHY65NOZBZACBIVR2ICNE2G4F56Z5Q2RHAADS5QW7ZPO3C
+USDC (SAC)        CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75
+Passkey verifier  CCKJLWZ4FNJR4TUE2UKML33Z64Q4MTHSKRZQMRZRPEL53KA7BSAUDT6F
+Seller (passkey)  CCJ5THXRWTPIZKTP53ZFQZPE2VGRGEWVYCMPNB2F3HQWJVUL32G6RX6Y
+Buyer (Freighter) GCITTASSRWQK7NZAUPDNJGN2E3PZTGQM25CAQTNB2YJP4NCOFKS5Y35C
+Issuer            GA6IZVBLAAOXPC3LAG4NPU242RAY4DV52QOA7R2STHJWY6EOWXTPQO2M
+Fee account       GAFUKNHZH75WFSKROERLTKGBXRDP7ZYHKMIQPVJ5CICSYX32VFB67NS4
+
+Transactions (all SUCCESS)
+  ledger    hash                                                              call                 authorized by
+  65740463  49c63441d0b796212bbd76243535002751fda69b125d5cccec02d1adb588eada  issue(#3 -> CCJ5...)  issuer (CLI, mainnet-sign-submit.sh)
+  65740477  ee5251f19c8d2ec71e9006c1795a8e1767ff21bba516a14849e8ab16f00e76fc  list                 passkey CCJ5..., fee account pays
+  65740520  2fd43e6616f87dbdd20571149ad666eeae338c2cd7438a52230c3021b9dbdc5c  unlist               passkey CCJ5..., fee account pays
+  65740524  375cae61f8523dfd3d739eaa5ebb7d76126439d5cdcd317c1f55e901ca7a51d9  list (for sale, 1)   passkey CCJ5..., fee account pays
+  65740590  7dbce96795dc912c826bae3ba0068e8c2b98bd8cd07439ebcece157316fb9bb4  request_record       buyer (Freighter)
+  65740593  c15f5dba51e6bd2143cd36ac2d6983a1fc81d82093eae0a1211a9bc1d86ebdcf  create_sale_offer    buyer (Freighter)
+  65740641  f40ea79d93de0beeaef2e266673a03589814074cf7de64014643f403e5c31850  accept_sale          passkey CCJ5..., fee account pays
+
+The sale, tx f40ea79d... (accept_sale(CCJ5..., 3, 10000000, proof, public inputs)):
+  - CCJ5...RX6Y __check_auth -> passkey verifier CCKJ...DT6F verify(...) -> true   (the WebAuthn passkey approval)
+  - USDC transfer_from(spender rights contract, from buyer, to CCJ5..., 10000000)  (1 USDC)
+  - rights contract events: "transfer" (CCJ5... -> buyer, right 3) and "sale" (offer 3, price 10000000, right 3)
+  - Right 3 updated in the same transaction: holdings = [buyer], new commitment
+  - Nullifier recorded for the seller's proof
+  Fee charged 0.0692819 XLM, paid by the fee account.
+
+State after the sale
+  next_id                 4
+  right 3 holder          GCITTASSRWQK7NZAUPDNJGN2E3PZTGQM25CAQTNB2YJP4NCOFKS5Y35C
+  right 3 period          1797120000 .. 1797724800  (2026-12-13 .. 2026-12-20 UTC)
+  right 3 validity        1767225600 .. 1798761600  (2026-01-01 .. 2027-01-01 UTC)
+  USDC, passkey wallet    1.0000000
+  USDC, buyer             1.0331300
+  USDC, rights contract   2.0000000 (escrows #1 and #2)
+  XLM, fee account        4.6843394
+
+Attestation of right #3 (GET https://quietstay-mainnet.vercel.app/api/attestation/3)
+  alg ed25519-sep53, key = issuer; Marmaris, Mugla, Turkey; 3 bedrooms, sleeps 6;
+  sea view, balcony, pool, parking; fees current through 2026-12-31; valid until 2027-11-29.
+  verifyAttestation against issuer(): shape, schema, network, contract, right, signer,
+  signature, window, week, fees all passed.
