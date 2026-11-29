@@ -1,0 +1,12 @@
+QuietStay mainnet pilot - escrow #2 (right #2, Marmaris, 2 bedrooms) - renter's report
+
+THIS IS A PILOT SAMPLE. No real stay took place. It exists to exercise the
+dispute flow on mainnet (QuietStay Phase 3, Step 7).
+
+Reported by the renter GCLWFIHSNIJTJCEPUZBJKH77EHCQOLLZ75SU7PXWIEUZAIHNUZYKPFXW
+Check-in 2026-11-29 19:30 UTC
+
+Problem: on arrival the unit did not match the attested description. The
+attestation lists a pool and a terrace; the pool was closed for maintenance
+and the terrace door was locked with no key at reception. The renter asks
+for a refund of the 1 USDC rent.

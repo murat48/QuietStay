@@ -1,0 +1,9 @@
+QuietStay mainnet pilot - escrow #2 - renter's further evidence
+
+THIS IS A PILOT SAMPLE. No real stay took place.
+
+Notes standing in for photos the renter would attach:
+- Photo 1 (sample): pool area with a "closed for maintenance" sign, dated 2026-11-29.
+- Photo 2 (sample): terrace door, locked.
+- Message to the front desk (sample), 2026-11-29 20:05 UTC: "No key for the
+  terrace is available tonight."

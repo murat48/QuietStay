@@ -1,0 +1,22 @@
+QuietStay mainnet pilot - escrow #2 - arbiter's decision
+
+THIS IS A PILOT SAMPLE. No real stay took place. It exercises the dispute
+flow on mainnet (QuietStay Phase 3, Step 7).
+
+Arbiter GARCWM5F3DSFZIVDRUEJGXI2M57PQVI2SSWUA2QDMTMESSAPTVTUF7II
+Rights contract CCX2EEVMWOWHY65NOZBZACBIVR2ICNE2G4F56Z5Q2RHAADS5QW7ZPO3C
+Escrow #2, right #2, 1 USDC, check-in 2026-11-29 19:30 UTC
+
+Evidence considered (SHA-256 as recorded on chain):
+- report, renter:   a2f2b070388cb7384d600e59201dadbb6cb21117b46a8fc66ada5d0ace9ed31b (1-renter-report.txt)
+- evidence, renter: 91b2b04efb1caa2cd231482fbdae5c67a1662edd218720aa42cdd9b2fde56f18 (2-renter-evidence.txt)
+- evidence, owner:  35674fb0c2a9db1250bfa0c25e471ca76bcb4fcd1fb7c7b3a041e16d255eb5a5 (3-owner-response.txt)
+
+Finding: the attested pool was not available during the stay, and the owner
+agrees. The stay did not match the attestation.
+
+Decision: refund the renter. The 1 USDC held in escrow #2 goes back to
+GCLWFIHSNIJTJCEPUZBJKH77EHCQOLLZ75SU7PXWIEUZAIHNUZYKPFXW.
+
+The arbiter in this pilot is a key the builder controls (DESIGN.md, known
+limitations).
