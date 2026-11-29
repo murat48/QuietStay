@@ -29,7 +29,7 @@ import { createPortal } from "react-dom";
 
 import { photosFor, StayCover, StayGallery } from "@/components/StayPhotos";
 import { useWallet } from "@/components/WalletProvider";
-import { ATTESTATIONS, NETWORK_LABEL, explorer } from "@/lib/config";
+import { NETWORK_LABEL, SERVER_ATTESTATIONS, explorer } from "@/lib/config";
 import { describeError, formatDate, formatDays, notYetValid, shortAddress, weekIsOver } from "@/lib/format";
 import { unixToIsoDate } from "@/lib/record";
 import { requestLink } from "@/lib/sealed";
@@ -973,9 +973,7 @@ export default function ListScreen() {
 
                   {owesFees ? (
                     <div className="note warn">
-                      {right.fees === null && !ATTESTATIONS
-                        ? `QuietStay signs no attestations on ${NETWORK_LABEL}, so nothing here vouches for this week's maintenance fees.`
-                        : right.fees === null
+                      {right.fees === null
                         ? "The issuer has signed no attestation for this week, so nothing vouches for its maintenance fees."
                         : "The issuer attests this week carries unpaid maintenance fees."}{" "}
                       Worth knowing before taking it on — but it does not stop a transfer: no
@@ -1165,7 +1163,7 @@ export default function ListScreen() {
                     it did, by re-signing its attestation. Nothing is written to
                     the ledger and the commitment is untouched.
                   */}
-                  {isIssuer && !answering && !readOnly && ATTESTATIONS ? (
+                  {isIssuer && !answering && !readOnly && SERVER_ATTESTATIONS ? (
                     <fieldset style={{ marginTop: "0.85rem", marginBottom: 0 }}>
                       <legend>Issuer — fee status</legend>
                       <div className="row" style={{ alignItems: "flex-end" }}>

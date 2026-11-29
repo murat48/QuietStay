@@ -54,15 +54,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useWallet } from "@/components/WalletProvider";
 import { verifyAttestation, type Check } from "@/lib/attestation";
 import { commit } from "@/lib/canonical";
-import { ATTESTATIONS, CONTRACT_ID, NETWORK_LABEL, NETWORK_PASSPHRASE, explorer } from "@/lib/config";
-
-/**
- * Decision 2 (2026-11-23): QuietStay signs no attestations on mainnet, nor in
- * the mainnet-like rehearsal. /verify says so plainly instead of reporting a
- * missing one as if the issuer had simply not signed.
- */
-const NO_ATTESTATIONS_DETAIL =
-  `this ${NETWORK_LABEL} deployment issues no attestations: QuietStay signs none here, so nothing on this page vouches for maintenance fees. The on-chain checks are all there is`;
+import { CONTRACT_ID, NETWORK_PASSPHRASE, explorer } from "@/lib/config";
 import { describeError, formatDate, notYetValid, shortAddress } from "@/lib/format";
 import { validateRecord, type OwnershipRecord } from "@/lib/record";
 
@@ -190,9 +182,7 @@ export default function VerifyScreen() {
             id: "record-digest",
             label: "Record is well formed — its SHA-256 is computed here",
             ok: true,
-            detail: ATTESTATIONS
-              ? `d = 0x${recomputed}; the attestation check below compares it with what the issuer signed`
-              : `d = 0x${recomputed}. With no attestation on ${NETWORK_LABEL}, this page cannot tie the record to the chain; npm run verify-record with the holder's secret hash checks it against the on-chain commitment`,
+            detail: `d = 0x${recomputed}; the attestation check below compares it with what the issuer signed`,
           });
         } catch (caught) {
           collected.push({
@@ -205,22 +195,13 @@ export default function VerifyScreen() {
       }
 
       // --- leg 2: the attestation ------------------------------------------
-      if (input.attestationText.trim() === "" && !ATTESTATIONS) {
-        // Decision 2: none on this network, by design. Reported, not failed.
-        collected.push({
-          id: "attestation-none",
-          label: `No issuer attestation on ${NETWORK_LABEL} (by design)`,
-          ok: true,
-          detail: NO_ATTESTATIONS_DETAIL,
-        });
-      } else if (input.attestationText.trim() === "") {
+      if (input.attestationText.trim() === "") {
         collected.push({
           id: "attestation-absent",
           label: "Issuer attestation supplied",
           ok: false,
           detail:
-            input.attestationAbsentDetail ??
-            (ATTESTATIONS ? "no attestation supplied — nothing vouches that this week is free of unpaid fees" : NO_ATTESTATIONS_DETAIL),
+            input.attestationAbsentDetail ?? "no attestation supplied — nothing vouches that this week is free of unpaid fees",
         });
       } else {
         try {
@@ -334,9 +315,7 @@ export default function VerifyScreen() {
           attestationText: fetched ?? "",
           recordText: "",
           claimedHolder: "",
-          attestationAbsentDetail: ATTESTATIONS
-            ? "the issuer has signed no attestation for this right — nothing vouches that this week is free of unpaid fees"
-            : NO_ATTESTATIONS_DETAIL,
+          attestationAbsentDetail: "the issuer has signed no attestation for this right — nothing vouches that this week is free of unpaid fees",
         }),
       );
     } catch (caught) {
@@ -572,15 +551,8 @@ export default function VerifyScreen() {
           <div className="field">
             <label htmlFor="attestation">
               Issuer attestation (JSON) —{" "}
-              {ATTESTATIONS ? <span style={{ color: "var(--accent)" }}>required</span> : <span className="muted">none on {NETWORK_LABEL}</span>}
+              <span style={{ color: "var(--accent)" }}>required</span>
             </label>
-            {ATTESTATIONS ? null : (
-              <p className="note warn" data-testid="no-attestations">
-                QuietStay signs no attestations on this {NETWORK_LABEL} deployment. The checks below come from the
-                contract alone: whether the week exists, who holds it, and whether a record matches its commitment.
-                Nothing here vouches for maintenance fees.
-              </p>
-            )}
             <textarea
               id="attestation"
               style={{ minHeight: "11rem" }}
@@ -651,18 +623,8 @@ export default function VerifyScreen() {
           <div className={`note ${allOk ? "accent" : "bad"}`}>
             {allOk ? (
               <>
-                {ATTESTATIONS ? (
-                  <>
-                    <strong>Every check passed.</strong> The issuer attests this week is valid and free
-                    of unpaid maintenance fees, and it is inside its use year.{" "}
-                  </>
-                ) : (
-                  <>
-                    <strong>Every on-chain check passed.</strong> This week exists on the {NETWORK_LABEL}{" "}
-                    contract and is inside its use year. There is no attestation on {NETWORK_LABEL}, so
-                    nothing here vouches for maintenance fees.{" "}
-                  </>
-                )}
+                <strong>Every check passed.</strong> The issuer attests this week is valid and free
+                of unpaid maintenance fees, and it is inside its use year.{" "}
                 {checkedAHolder ? (
                   <>The account offering it is the holder the contract names. </>
                 ) : (
@@ -672,13 +634,7 @@ export default function VerifyScreen() {
                     <code>{shortAddress(right?.effective_holder ?? null)}</code>.{" "}
                   </>
                 )}
-                {checkedARecord && !ATTESTATIONS ? (
-                  <>
-                    The record you were shown is well formed. Without an attestation it is not tied
-                    to the chain here: <code>npm run verify-record</code> with the holder&apos;s secret
-                    hash checks it against the on-chain commitment.
-                  </>
-                ) : checkedARecord ? (
+                {checkedARecord ? (
                   <>
                     The record you were shown is the exact document the issuer attested, unaltered
                     since — <code>npm run verify-record</code> ties it to the ledger&apos;s commitment.

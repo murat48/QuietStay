@@ -64,7 +64,7 @@
  * `npm run verify-record`'s. `docs/ATTESTATION.md` states the procedure in full.
  */
 
-import { Keypair } from "@stellar/stellar-sdk";
+import { hash, Keypair } from "@stellar/stellar-sdk";
 
 import { canonicalBytes, digestsMatch, type JsonValue } from "./canonical";
 import type { PropertyFacts } from "./record";
@@ -105,15 +105,35 @@ export interface AttestationPayload {
   expires_at: string;
 }
 
+/**
+ * How the signing input was signed.
+ *
+ * - `ed25519`: over the signing input itself, by a key held where the
+ *   attestation is made (the testnet demo's server, `npm run attest`).
+ * - `ed25519-sep53` (2026-11-29): SEP-53, as `stellar message sign --base64`
+ *   signs, so the issuer can sign in their own terminal and no server holds
+ *   the key (`cli` mode, mainnet). Ed25519 over
+ *   SHA-256("Stellar Signed Message:\n" || signing input). The prefix makes
+ *   the signed bytes a signed message, never a transaction.
+ */
+export type AttestationAlg = "ed25519" | "ed25519-sep53";
+
 export interface Attestation {
   payload: AttestationPayload;
   signature: {
-    alg: "ed25519";
+    alg: AttestationAlg;
     /** The signing key, as a Stellar public key. Must equal `payload.issuer`. */
     key: string;
-    /** Base64 Ed25519 signature over the signing input. */
+    /** Base64 Ed25519 signature over the signing input (or its SEP-53 hash). */
     value: string;
   };
+}
+
+const SEP53_PREFIX = "Stellar Signed Message:\n";
+
+/** What `ed25519-sep53` signs: SHA-256 of the SEP-53 prefix and the signing input. */
+export function sep53Digest(input: Uint8Array): Buffer {
+  return hash(Buffer.concat([Buffer.from(SEP53_PREFIX, "utf8"), Buffer.from(input)]));
 }
 
 /** The exact bytes a signer signs and a verifier verifies. */
@@ -145,16 +165,29 @@ export interface AttestationTerms {
 
 /** Sign an attestation with the issuer's Stellar key. */
 export function signAttestation(issuer: Keypair, terms: AttestationTerms): Attestation {
+  const payload = attestationPayload(issuer.publicKey(), terms);
+  const signature = issuer.sign(Buffer.from(signingInput(payload)));
+  return {
+    payload,
+    signature: { alg: "ed25519", key: issuer.publicKey(), value: signature.toString("base64") },
+  };
+}
+
+/**
+ * The payload an issuer would sign, unsigned: for signing elsewhere, with
+ * `stellar message sign --base64` over `signingInput(payload)` (`ed25519-sep53`).
+ */
+export function attestationPayload(issuer: string, terms: AttestationTerms): AttestationPayload {
   const now = terms.now ?? new Date();
   const expires = new Date(now.getTime() + (terms.validForDays ?? 90) * 86_400_000);
 
-  const payload: AttestationPayload = {
+  return {
     schema: ATTESTATION_SCHEMA,
     network: terms.network,
     contract: terms.contract,
     right_id: terms.rightId,
     record_digest: terms.recordDigest.toLowerCase(),
-    issuer: issuer.publicKey(),
+    issuer,
     week_valid: terms.weekValid,
     // Spread rather than assigned: canonical JSON has no representation for
     // `undefined`, so an absent description has to be an absent key.
@@ -164,12 +197,6 @@ export function signAttestation(issuer: Keypair, terms: AttestationTerms): Attes
     issued_at: now.toISOString(),
     not_before: now.toISOString(),
     expires_at: expires.toISOString(),
-  };
-
-  const signature = issuer.sign(Buffer.from(signingInput(payload)));
-  return {
-    payload,
-    signature: { alg: "ed25519", key: issuer.publicKey(), value: signature.toString("base64") },
   };
 }
 
@@ -283,12 +310,14 @@ export function verifyAttestation(
 
   let signatureValid = false;
   try {
+    const input = signingInput(payload);
+    const signed =
+      signature.alg === "ed25519" ? Buffer.from(input)
+      : signature.alg === "ed25519-sep53" ? sep53Digest(input)
+      : null;
     signatureValid =
-      signature.alg === "ed25519" &&
-      Keypair.fromPublicKey(signature.key).verify(
-        Buffer.from(signingInput(payload)),
-        Buffer.from(signature.value, "base64"),
-      );
+      signed !== null &&
+      Keypair.fromPublicKey(signature.key).verify(signed, Buffer.from(signature.value, "base64"));
   } catch {
     signatureValid = false;
   }
@@ -297,7 +326,9 @@ export function verifyAttestation(
     "Ed25519 signature verifies",
     signatureValid,
     signatureValid
-      ? "signature matches the canonical payload"
+      ? signature.alg === "ed25519-sep53"
+        ? "signature matches the canonical payload (signed as a SEP-53 message, with the Stellar CLI)"
+        : "signature matches the canonical payload"
       : "signature does not verify against the payload — it was altered or signed by another key",
   );
 

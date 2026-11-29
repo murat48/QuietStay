@@ -43,11 +43,12 @@
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { CliAttest, CliAttestAny } from "@/components/CliAttest";
 import { RoleGate } from "@/components/RoleGate";
 import { SignInChoice } from "@/components/SignInChoice";
 import { useWallet } from "@/components/WalletProvider";
 import { canonicalText, commit, type JsonValue } from "@/lib/canonical";
-import { CONTRACT_ID, FEE_ACCOUNT, NETWORK, NETWORK_LABEL, explorer } from "@/lib/config";
+import { CLI_SIGNING, CONTRACT_ID, FEE_ACCOUNT, NETWORK, NETWORK_LABEL, explorer } from "@/lib/config";
 import { reservedOwnerReason } from "@/lib/issue-guard";
 import {
   intakeSignCommand,
@@ -739,6 +740,8 @@ export default function IssueScreen() {
         )}
         {intakeError ? <div className="note bad" style={{ marginTop: "0.6rem" }}>{intakeError}</div> : null}
       </div>
+
+      {CLI_SIGNING && isIssuer ? <CliAttestAny /> : null}
 
       <div className="card">
         <h3 style={{ marginTop: 0 }}>Requests from owners</h3>
@@ -1443,7 +1446,10 @@ export default function IssueScreen() {
               </a>
             </p>
 
-            {/* None on the CLI path in `cli` mode: that deployment signs no attestations. */}
+            {/* On the CLI path in `cli` mode the issuer signs it next, with the CLI. */}
+            {!result.attestation && CLI_SIGNING && result.right_id !== undefined ? (
+              <CliAttest rightId={result.right_id} />
+            ) : null}
             {result.attestation ? (
               <>
                 <h3>Issuer attestation</h3>

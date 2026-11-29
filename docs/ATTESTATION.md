@@ -44,6 +44,34 @@ signing input = "QuietStay-Attestation-v2:" || canonical(payload)
 is domain separation, and its version changed with the schema, so a v1 signature
 can never be read as a v2 one. See [`src/lib/attestation.ts`](../src/lib/attestation.ts).
 
+### Two ways to sign it (`signature.alg`)
+
+| `alg` | What is signed | Who signs | Where |
+| --- | --- | --- | --- |
+| `ed25519` | the signing input itself | the issuer key on the server, or `npm run attest` | the testnet demo (`server` mode) |
+| `ed25519-sep53` | SHA-256(`"Stellar Signed Message:\n"` \|\| signing input), [SEP-53](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0053.md) | the issuer, in their own terminal, with `stellar message sign --base64` | mainnet and any `cli` deployment (2026-11-29) |
+
+The payload is the same either way; only how the bytes were signed differs. A
+verifier checks the signature the way `alg` names, and an attestation labelled
+with one algorithm but signed the other way fails.
+
+**The CLI flow (`cli` mode).** No server holds the issuer key, so after issuing
+a week on `/issue` the issuer signs its attestation there:
+
+1. `POST /api/attestation/sign { right_id, record, secret_hash }`. The issuer's
+   browser sends the week's record and the owner's `h` from its vault. The
+   server checks that they make the right's commitment on chain,
+   `C = Poseidon(d, holder, h)`, so no other week's record can be signed by
+   mistake, then builds the payload exactly as the testnet server would and
+   returns its signing input in base64. `C` changes when the week is sold, so
+   this is done right after issuing.
+2. The issuer runs `stellar message sign --base64 --sign-with-key <issuer identity> <that base64>`.
+   It signs a message, not a transaction, and sends nothing.
+3. `POST /api/attestation/sign { attestation }` with the signature pasted
+   back. The server checks it against `issuer()` read from the contract, then
+   keeps it in the store under this contract's key. In `cli` mode the shipped
+   Phase 2 files are never read.
+
 ## Schema
 
 `quietstay.attestation.v2` — sample week 01 on the Phase 2 contract, as committed
@@ -153,7 +181,7 @@ Given a right id, an attestation, and optionally the disclosed record:
 | 3 | `contract` matches the contract you are reading | The verifier's own configuration |
 | 4 | `right_id` matches the right you are looking at | The right you asked about |
 | 5 | `payload.issuer` and `signature.key` both equal `issuer()` | **Read from the contract** |
-| 6 | Ed25519 signature verifies over the signing input | `signature.key` |
+| 6 | Ed25519 signature verifies over the signing input (or its SEP-53 hash, for `ed25519-sep53`) | `signature.key` |
 | 7 | `record_digest` equals SHA-256 of the disclosed record | **Computed by the verifier**, if a record was supplied |
 | 8 | Now is within `not_before` … `expires_at` | The verifier's clock |
 | 9 | `week_valid` is `true` | — |

@@ -11,9 +11,10 @@
  *   `cli`.
  *   - With `server`, the deployment may hold the testnet issuer and fee keys,
  *     as the testnet demo does.
- *   - With `cli`, it holds neither. Issuing and the passkey fee are envelopes
- *     the owner signs with the CLI (`scripts/mainnet-sign-submit.sh`), and
- *     there is no attestation.
+ *   - With `cli`, it holds no issuer key (D18: only the limited fee key).
+ *     Issuing is an envelope the issuer signs with the CLI
+ *     (`scripts/mainnet-sign-submit.sh`), and so is each attestation
+ *     (`stellar message sign`, since 2026-11-29).
  *   - **Mainnet is always `cli`**: a mainnet build with `server` fails. The
  *     mainnet-like testnet rehearsal sets `cli` on testnet.
  *
@@ -55,8 +56,21 @@ function readSigning(): SigningMode {
 export const SIGNING: SigningMode = readSigning();
 export const CLI_SIGNING = SIGNING === "cli";
 
-/** Attestations are signed by the issuer key on the server, so only in `server` mode (decision 2: none on mainnet). */
-export const ATTESTATIONS = SIGNING === "server";
+/**
+ * Who signs the issuer's attestations.
+ *
+ * - `server`: the issuer key on the server signs one at issuance, and the
+ *   issuer restates the fee status from the registry (the testnet demo).
+ * - `cli` (2026-11-29, replacing decision 2's "none on mainnet"): the issuer
+ *   signs each one in their own terminal with `stellar message sign`
+ *   (`ed25519-sep53`, src/lib/attestation.ts), on /issue, and the server only
+ *   checks and keeps it. No server holds the key either way in `cli` mode.
+ */
+export const ATTESTATION_SIGNING: SigningMode = SIGNING;
+/** The issuer key on the server signs attestations (`server` mode only). */
+export const SERVER_ATTESTATIONS = SIGNING === "server";
+/** Weeks carry issuer attestations: in both modes, signed as above. */
+export const ATTESTATIONS = true;
 
 const NETWORKS = {
   testnet: {

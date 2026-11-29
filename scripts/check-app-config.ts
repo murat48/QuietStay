@@ -45,6 +45,7 @@ async function main() {
     network: string;
     signing: string;
     attestations: boolean;
+    attestation_signing?: string;
     passphrase: string;
     usdc: string;
     ids: { rights: string; web_auth: string; webauthn_verifier: string; fee_account: string };
@@ -55,7 +56,9 @@ async function main() {
   check(n.network === a.network, `network = ${n.network} (expected ${a.network})`);
   check(n.signing === a.signing, `signing = ${n.signing} (expected ${a.signing})`);
   if (a.signing === "cli") {
-    check(n.attestations === false, `attestations off (${n.attestations})`);
+    // 2026-11-29: attestations on, each signed by the issuer with the CLI
+    // (POST /api/attestation/sign); never by a key on the server.
+    check(n.attestations === true && n.attestation_signing === "cli", `attestations signed with the CLI only (${n.attestations}, ${n.attestation_signing ?? "not reported: an older build"})`);
     // D18 (2026-11-27): the fee route runs on mainnet too, with the limited
     // fee key. Required where the deployment is meant to pay passkey fees.
     check(n.fee_route === true, `the fee route is on: QUIETSTAY_FEE_SECRET is set (${n.fee_route})`);

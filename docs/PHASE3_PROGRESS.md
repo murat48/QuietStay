@@ -2543,8 +2543,57 @@ of the spec, the rest at the second review of `def5eb6`.
 - Open: Step 7.
 
 ### Step 7 — Mainnet pilot, evidence and documentation
-- Date:
-- Branch / commit:
-- Tx hashes:
-- Docs updated:
+- Date: from 2026-11-29. Branch `phase3`.
+- **Week #1 issued (2026-11-29).**
+  - The owner `GCOZRJHT…A4SN` asked on `/issue` with sample details: a
+    sample resort in Marmaris, Mugla, Turkey; 1 bedroom, sleeps 2; sea view,
+    balcony, pool; no fees outstanding.
+  - The issuer issued it through the CLI path: the envelope from `/issue`,
+    then `mainnet-sign-submit.sh … qs-main-issuer --network mainnet`, run by
+    you. Tx `48e19bb0bbe316f60a8357a8d5bddbe9e6cbd7479403edff5d4cd79888630dc1`,
+    ledger 65733267, fee 0.1151706 XLM.
+  - On chain: right #1 held by the owner, week 2026-11-29 → 2026-12-06,
+    validity 2026, `next_id` 2. You pasted the hash on `/issue`, which closed
+    the ask.
+  - Freighter showed a Blockaid "malicious" warning on the SEP-10 sign-in. I
+    decoded the challenge: sequence 0, two `manageData` (the auth nonce on
+    the owner and `web_auth_domain`), the server's signature valid. So it is
+    a false alarm on a new `vercel.app` host. To go in the evidence guide and
+    DESIGN.md.
+- **Your decision (2026-11-29): attestations on mainnet, signed with the CLI.
+  This replaces decision 2 of 2026-11-23 ("no attestation on mainnet").**
+  - Why: without one, a mainnet listing shows no town, no photos and no fee
+    status ("nothing has been attested"). A renter cannot tell what is being
+    rented.
+  - How:
+    - On `/issue` the issuer prepares the attestation
+      (`POST /api/attestation/sign`). The server first checks that the
+      record and the owner's h make the right's on-chain commitment.
+    - The issuer signs it in their own terminal with
+      `stellar message sign --base64 --sign-with-key qs-main-issuer`
+      (SEP-53, `alg: ed25519-sep53`).
+    - The server checks the signature against `issuer()` and keeps the
+      attestation in the store.
+  - Still holds: no issuer key on any server, and the contract and its WASM
+    unchanged. `check-app-config` now expects
+    `attestations: true, attestation_signing: cli`. The `server` path (the
+    testnet demo) is unchanged.
+  - Tests:
+    - `src/lib/attestation-cli.test.ts`, including a real CLI signature;
+    - `npm run test:app` 102/102;
+    - `next build` in `cli` mode.
+  - End to end on testnet
+    (`evidence/step7/e2e-cli-attest-testnet-2026-11-29.txt`), on the
+    rehearsal contract `CBMEE7YY…`, right #3: issued by `qs-rehearsal-issuer`
+    (tx `6ec46fdab1bcaad4f1aba3101a43f437b79f4614d004162145941ce66ce266e3`),
+    then prepare → `stellar message sign` → keep, 9/9 checks passed. Another
+    account, the wrong h and a signature by another key were each refused.
+  - Docs: ATTESTATION.md (the two algorithms, the CLI flow), VERCEL.md,
+    `config.ts`.
+- Tx hashes: as above.
 - Open:
+  - You push. Vercel redeploys the mainnet app. Then I run
+    `check-app-config` again.
+  - The issuer signs week #1's attestation on `/issue` ("Attest a week
+    already issued", right 1), in the browser that issued it.
+  - Then: the owner lists week #1 for rent at 1 USDC, and the rental.

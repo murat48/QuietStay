@@ -278,7 +278,7 @@ can never switch networks; that is why there are two projects.
 | Host | `quietstay-rehearsal.vercel.app` | `quietstay.app` |
 | Project | the existing demo project | a new project from the same repository, Production Branch `phase3` (later `main`) |
 | `NEXT_PUBLIC_QUIETSTAY_NETWORK` | `testnet` | `mainnet` |
-| `NEXT_PUBLIC_QUIETSTAY_SIGNING` | `server` (the demo: issuer key on the server, attestations) | `cli` (always on mainnet; a mainnet `server` build fails) |
+| `NEXT_PUBLIC_QUIETSTAY_SIGNING` | `server` (the demo: issuer key on the server, which signs the attestations) | `cli` (always on mainnet; a mainnet `server` build fails). The issuer signs each attestation on `/issue` with `stellar message sign` (2026-11-29); kept in the store under the `qs-mainnet` prefix |
 | Rights contract | `CATUBRZZG47HJDHFK3R7Y3TS3RM2LQ5ROCBY4ISDWSW4PR62DZGXFVLM` | from Step 6 (`$QS_RIGHTS_CONTRACT`) |
 | Web-auth, verifier | the demo's | from Step 6 (`$WEB_AUTH_ID`, `$VERIFIER_ID`) |
 | `QUIETSTAY_HOME_DOMAIN` | `quietstay-rehearsal.vercel.app` | `quietstay.app` |
@@ -403,7 +403,7 @@ A second Vercel project, on the free plan, from the same repository.
 | Variable | Value | Why |
 | --- | --- | --- |
 | `NEXT_PUBLIC_QUIETSTAY_NETWORK` | `testnet` | the network. On the mainnet project it will be `mainnet` |
-| `NEXT_PUBLIC_QUIETSTAY_SIGNING` | `cli` | no issuer key on the server: issuing is a CLI envelope; no attestations. Mainnet is always `cli`. Passkey fees are paid by the limited fee key below (D18) |
+| `NEXT_PUBLIC_QUIETSTAY_SIGNING` | `cli` | no issuer key on the server: issuing is a CLI envelope, and the issuer signs each attestation with `stellar message sign` on `/issue` (2026-11-29). Mainnet is always `cli`. Passkey fees are paid by the limited fee key below (D18) |
 | `NEXT_PUBLIC_QUIETSTAY_CONTRACT_ID` | `CC7W4OGPTTKUQNUFORFP5NXRTBV2L2VOX65X4Y5JV4ZXPRPVCPQ77ZRP` | in `cli` mode there are no defaults: every id is set |
 | `QUIETSTAY_CONTRACT_ID` | the same | the server-side name; kept equal |
 | `NEXT_PUBLIC_QUIETSTAY_WEB_AUTH_CONTRACT_ID` | `CDJJSKRIS2CUKSPNO37Q56SY7QJBEOYOLTLLSKDUWGEF4EPR5BTIF5SN` | SEP-45 sign-in for passkey wallets |

@@ -1,0 +1,13 @@
+e2e-cli-attest on Test SDF Network ; September 2015, contract CBMEE7YYZDVR43Y7IWMZBQFXWVCUHN66ROVKPXIRG767G3QUVLXFC7XZ, right #3, issuer GBIQXPCJQLARHW3DXZZETP7IVCDOXCNE7ZWZXSHWVIATQSSN35CL3X4A
+  PASS  another account is refused (403)
+  PASS  the wrong h is refused (409: this record and h do not make right #3's commitment on chain. Sign the attestati…)
+  PASS  prepare: HTTP 200
+  PASS  the payload names this right, issuer and contract
+        property {"region":"Austria","bedrooms":3}; fees current true
+  PASS  a signature by another key is refused (400)
+  PASS  the CLI printed a signature
+  PASS  keep: HTTP 200 → inventory/phase2/attestations/right-3.attestation.json
+  PASS  the kept attestation is authentic for this right, contract and network
+  PASS  it is marked as signed with the CLI (ed25519-sep53)
+
+all checks passed

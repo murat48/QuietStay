@@ -12,13 +12,14 @@
  * the call's own return value.
  *
  * Where the deployment holds the issuer key (the testnet demo) the week is
- * attested as on the signed-here path. In `cli` mode there is no attestation.
+ * attested as on the signed-here path. In `cli` mode the issuer signs the
+ * attestation next, with the CLI (POST /api/attestation/sign).
  */
 
 import { Keypair } from "@stellar/stellar-sdk";
 
 import { attestationStoreIsWritable } from "@/lib/attestation-store";
-import { ATTESTATIONS, CONTRACT_ID, explorer, hasIssuerSecret, issuerSecret } from "@/lib/config";
+import { CONTRACT_ID, SERVER_ATTESTATIONS, explorer, hasIssuerSecret, issuerSecret } from "@/lib/config";
 import { ContractCallError, readIssuer, readLandedIssue } from "@/lib/contract";
 import { IssuanceRefused, attestIssued, prepareIssuance } from "@/lib/issuance";
 import { RecordValidationError } from "@/lib/record";
@@ -87,9 +88,10 @@ export async function POST(request: Request): Promise<Response> {
       requestNote = caught instanceof RequestStoreUnavailable ? caught.message : "the request could not be closed";
     }
 
-    // The testnet demo still attests; `cli` mode has no attestations.
+    // The testnet demo attests here; in `cli` mode the issuer signs the
+    // attestation next, on /issue, with the CLI (POST /api/attestation/sign).
     let attested: Awaited<ReturnType<typeof attestIssued>> | null = null;
-    if (ATTESTATIONS && hasIssuerSecret() && (await attestationStoreIsWritable())) {
+    if (SERVER_ATTESTATIONS && hasIssuerSecret() && (await attestationStoreIsWritable())) {
       attested = await attestIssued(Keypair.fromSecret(issuerSecret()), prepared, rightId);
     }
 
@@ -109,7 +111,7 @@ export async function POST(request: Request): Promise<Response> {
         ? attested.clean
           ? "The issuer attests this week is valid and free of unpaid maintenance fees."
           : "Issued, but NOT attested clean: the record shows maintenance fees outstanding."
-        : "Issued with the CLI and confirmed on chain. This deployment signs no attestations.",
+        : "Issued with the CLI and confirmed on chain. Next, sign its attestation with the CLI below, so the listing shows the town and the fee status.",
     });
   } catch (error) {
     if (error instanceof IssuanceRefused) return Response.json({ error: error.message, ...error.extra }, { status: error.status });

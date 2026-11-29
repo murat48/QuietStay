@@ -12,6 +12,7 @@
 
 import {
   ATTESTATIONS,
+  ATTESTATION_SIGNING,
   CONTRACT_ID,
   FEE_ACCOUNT,
   HORIZON_URL,
@@ -34,6 +35,8 @@ export function GET(): Response {
     network: NETWORK,
     signing: SIGNING,
     attestations: ATTESTATIONS,
+    // Who signs them: the server's issuer key, or the issuer with the CLI.
+    attestation_signing: ATTESTATION_SIGNING,
     passphrase: NETWORK_PASSPHRASE,
     rpc: RPC_URL,
     horizon: HORIZON_URL,

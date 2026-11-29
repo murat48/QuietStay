@@ -19,12 +19,14 @@ function configUnder(env: Record<string, string>, expr: string): { ok: boolean; 
 
 describe("the network setting", () => {
   it("defaults to the testnet demo: testnet, server signing, attestations, testnet ids", () => {
-    const r = configUnder({}, `({ n: c.NETWORK, s: c.SIGNING, a: c.ATTESTATIONS, p: c.NETWORK_PASSPHRASE, u: c.USDC_CONTRACT_ID, x: c.explorer.tx("h"), f: c.FRIENDBOT_URL, m: c.missingConfiguration() })`);
+    const r = configUnder({}, `({ n: c.NETWORK, s: c.SIGNING, a: c.ATTESTATIONS, sa: c.SERVER_ATTESTATIONS, as: c.ATTESTATION_SIGNING, p: c.NETWORK_PASSPHRASE, u: c.USDC_CONTRACT_ID, x: c.explorer.tx("h"), f: c.FRIENDBOT_URL, m: c.missingConfiguration() })`);
     assert.ok(r.ok, r.out);
     const v = JSON.parse(r.out);
     assert.equal(v.n, "testnet");
     assert.equal(v.s, "server");
     assert.equal(v.a, true);
+    assert.equal(v.sa, true);
+    assert.equal(v.as, "server");
     assert.equal(v.p, "Test SDF Network ; September 2015");
     assert.equal(v.u, "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA");
     assert.equal(v.x, "https://stellar.expert/explorer/testnet/tx/h");
@@ -32,15 +34,19 @@ describe("the network setting", () => {
     assert.deepEqual(v.m, []);
   });
 
-  it("mainnet: public passphrase, mainnet USDC, CLI signing, no attestations, no friendbot, and no testnet defaults", () => {
+  it("mainnet: public passphrase, mainnet USDC, CLI signing, attestations signed with the CLI only, no friendbot, and no testnet defaults", () => {
     const r = configUnder(
       { NEXT_PUBLIC_QUIETSTAY_NETWORK: "mainnet" },
-      `({ s: c.SIGNING, a: c.ATTESTATIONS, p: c.NETWORK_PASSPHRASE, u: c.USDC_CONTRACT_ID, i: c.USDC_ISSUER, x: c.explorer.tx("h"), f: c.FRIENDBOT_URL, cid: c.CONTRACT_ID, m: c.missingConfiguration(), rpc: c.RPC_URL })`,
+      `({ s: c.SIGNING, a: c.ATTESTATIONS, sa: c.SERVER_ATTESTATIONS, as: c.ATTESTATION_SIGNING, p: c.NETWORK_PASSPHRASE, u: c.USDC_CONTRACT_ID, i: c.USDC_ISSUER, x: c.explorer.tx("h"), f: c.FRIENDBOT_URL, cid: c.CONTRACT_ID, m: c.missingConfiguration(), rpc: c.RPC_URL })`,
     );
     assert.ok(r.ok, r.out);
     const v = JSON.parse(r.out);
     assert.equal(v.s, "cli");
-    assert.equal(v.a, false);
+    // Attestations exist (2026-11-29), but the issuer signs each with the CLI:
+    // the server never does.
+    assert.equal(v.a, true);
+    assert.equal(v.sa, false);
+    assert.equal(v.as, "cli");
     assert.equal(v.p, "Public Global Stellar Network ; September 2015");
     assert.equal(v.u, "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75");
     assert.equal(v.i, "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN");
@@ -65,10 +71,10 @@ describe("the network setting", () => {
   it("CLI signing never uses an issuer or fee key, even one set by mistake", () => {
     const env = { NEXT_PUBLIC_QUIETSTAY_SIGNING: "cli", QUIETSTAY_ISSUER_SECRET: "not-a-key", QUIETSTAY_TESTNET_FEE_SECRET: "not-a-key" };
     // The fee key is read only under its own name there (D18): the testnet name does not count.
-    const r = configUnder(env, `({ has: c.hasIssuerSecret(), a: c.ATTESTATIONS, n: c.NETWORK, m: c.missingConfiguration().length })`);
+    const r = configUnder(env, `({ has: c.hasIssuerSecret(), sa: c.SERVER_ATTESTATIONS, n: c.NETWORK, m: c.missingConfiguration().length })`);
     assert.ok(r.ok, r.out);
     // Like mainnet, the rehearsal takes no testnet defaults: all four ids must be set.
-    assert.deepEqual(JSON.parse(r.out), { has: false, a: false, n: "testnet", m: 4 });
+    assert.deepEqual(JSON.parse(r.out), { has: false, sa: false, n: "testnet", m: 4 });
     assert.match(configUnder(env, "c.issuerSecret()").out, /holds no issuer key/);
     assert.match(configUnder(env, "c.feeSecret()").out, /QUIETSTAY_FEE_SECRET/);
   });

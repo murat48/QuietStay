@@ -32,7 +32,7 @@
 import { accessSync, constants, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
-import { ATTESTATIONS, CONTRACT_ID, DATA_ROOT } from "./config";
+import { CLI_SIGNING, CONTRACT_ID, DATA_ROOT } from "./config";
 import { kvGet, kvIsConfigured, kvIsReachable, kvPrefix, kvSet } from "./kv";
 import type { Attestation } from "./attestation";
 
@@ -67,11 +67,6 @@ const PRIMARY_DIR = "inventory/phase2/attestations";
  * instead, which costs nothing — there is nothing there at build time to find.
  */
 export async function loadAttestation(rightId: number): Promise<Attestation | null> {
-  // No attestations on mainnet or in the mainnet-like rehearsal (decision 2).
-  // Without this, the files shipped for the Phase 2 contract, named by right
-  // number alone, would be offered for another contract's right of the same
-  // number.
-  if (!ATTESTATIONS) return null;
   const name = `right-${rightId}.attestation.json`;
 
   // Written since the build, if this deployment has anywhere to write.
@@ -85,6 +80,12 @@ export async function loadAttestation(rightId: number): Promise<Attestation | nu
       // for everything issued before the host existed is where it actually is.
     }
   }
+
+  // In `cli` mode (mainnet, the rehearsal) only the store: the files shipped
+  // for the Phase 2 contract, named by right number alone, would otherwise be
+  // offered for another contract's right of the same number. The store's keys
+  // carry the contract, and the issuer signs every one with the CLI.
+  if (CLI_SIGNING) return null;
 
   // The writable root, when a deployment has one that is not the project itself.
   if (DATA_ROOT !== process.cwd()) {
@@ -166,7 +167,6 @@ export async function saveAttestation(
   rightId: number,
   attestation: Attestation,
 ): Promise<string> {
-  if (!ATTESTATIONS) throw new Error("this deployment issues no attestations (mainnet, or NEXT_PUBLIC_QUIETSTAY_SIGNING=cli)");
   const body = `${JSON.stringify(attestation, null, 2)}\n`;
 
   if (kvIsConfigured()) {

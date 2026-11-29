@@ -17,7 +17,7 @@ import { Keypair } from "@stellar/stellar-sdk";
 import { commitment as poseidonCommitment, splitRecordDigest } from "../../scripts/lib/zk";
 import { fr } from "../../scripts/lib/zk-encode";
 
-import { signAttestation } from "./attestation";
+import { signAttestation, type AttestationTerms } from "./attestation";
 import { saveAttestation } from "./attestation-store";
 import { canonicalText, type JsonValue } from "./canonical";
 import { parseSecretHash } from "./consent";
@@ -120,8 +120,7 @@ export async function prepareIssuance(
   } catch (caught) {
     if (!(caught instanceof RequestStoreUnavailable)) throw caught;
   }
-  const d = await splitRecordDigest(record as unknown as JsonValue);
-  const commitment = fr(await poseidonCommitment(d, record.owner.stellar_account, h));
+  const commitment = await commitmentFor(record, record.owner.stellar_account, h);
   return {
     record,
     canonicalBytes: canonical.length,
@@ -133,20 +132,33 @@ export async function prepareIssuance(
   };
 }
 
-/** Sign and keep the attestation, where the deployment holds the issuer key. */
-export async function attestIssued(issuer: Keypair, prepared: PreparedIssuance, rightId: number) {
-  const clean = feesAreCurrent(prepared.record);
-  const attestation = signAttestation(issuer, {
+/** C = Poseidon(d, holder, h) for this record, as the contract stores it (hex). */
+export async function commitmentFor(record: OwnershipRecord, holder: string, h: bigint): Promise<string> {
+  return fr(await poseidonCommitment(await splitRecordDigest(record as unknown as JsonValue), holder, h));
+}
+
+/**
+ * What the issuer attests about a week at issuance, from its record: the same
+ * whether the server signs it or the issuer signs it with the CLI.
+ */
+export function issuanceAttestationTerms(record: OwnershipRecord, recordDigest: string, rightId: number): AttestationTerms {
+  return {
     contract: CONTRACT_ID,
     network: NETWORK_PASSPHRASE,
     rightId,
-    recordDigest: prepared.recordDigest,
+    recordDigest,
     weekValid: true,
-    property: propertyFacts(prepared.record),
-    feesCurrent: clean,
-    feesPaidThrough: prepared.record.maintenance_fees.paid_through,
+    property: propertyFacts(record),
+    feesCurrent: feesAreCurrent(record),
+    feesPaidThrough: record.maintenance_fees.paid_through,
     validForDays: 365,
-  });
+  };
+}
+
+/** Sign and keep the attestation, where the deployment holds the issuer key. */
+export async function attestIssued(issuer: Keypair, prepared: PreparedIssuance, rightId: number) {
+  const terms = issuanceAttestationTerms(prepared.record, prepared.recordDigest, rightId);
+  const attestation = signAttestation(issuer, terms);
   const attestationPath = await saveAttestation(rightId, attestation);
-  return { clean, attestation, attestationPath };
+  return { clean: terms.feesCurrent, attestation, attestationPath };
 }
