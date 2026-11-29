@@ -2621,10 +2621,27 @@ of the spec, the rest at the second review of `def5eb6`.
       Total 4.0662600 ≤ 5.
   - The owner may collect from 2026-11-30 19:00 UTC. The renter may report a
     problem until then.
+- **Week #2 issued and attested (2026-11-29), for the disputed rental.**
+  - Sample details: Marmaris, Mugla, Turkey; 2 bedrooms, sleeps 4; garden
+    view, terrace, pool; no fees outstanding.
+  - Issue tx `8fb3d2769f2c42859f6be23396469361881c2885dbda5113f999dfd1dc42ba0f`,
+    ledger 65736516, fee 0.0903819 XLM. `next_id` 3.
+  - Attestation signed with the CLI (`ed25519-sep53`). I verified it against
+    `issuer()`.
+- **Rental of week #2.**
+  - The owner listed it: tx `c98ac6e89b6b…`.
+  - The renter offered 1 USDC with check-in 2026-11-29 19:30 UTC: tx
+    `d0afb5f4c3ba…`.
+  - The owner accepted with a proof: tx `1f5fe8914e43…`. Escrow #2 is
+    `Funded`, funded 16:22:03 UTC, and the week is the renter's until
+    2026-12-06.
+  - USDC: renter 0.0331300, contract 2.0000000 (escrows #1 and #2).
 - Open:
-  - Collect escrow #1 after 2026-11-30 19:00 UTC.
-  - The sale (week #2, buyer 1 USDC).
-  - The disputed rental (week #3, the renter's last 1 USDC, the arbiter).
+  - Escrow #1: the owner collects after 2026-11-30 19:00 UTC.
+  - Escrow #2: the renter reports a problem before 2026-11-30 19:30 UTC.
+    Then both add evidence, and the arbiter resolves it with
+    `arbiter-resolve.sh` (proposed: refund the renter).
+  - The sale (week #3, the buyer pays 1 USDC).
   - The passkey rental (week #4, 1 USDC from the buyer into the passkey
     wallet).
   - The swap.
