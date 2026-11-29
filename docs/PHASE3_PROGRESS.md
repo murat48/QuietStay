@@ -2517,8 +2517,30 @@ of the spec, the rest at the second review of `def5eb6`.
   - 5.1 got `TxInsufficientFee` twice, and 5.2 and 5.4 timeouts twice; each
     time the script confirmed the hash was not on chain and re-sent the same
     signed envelope, and the third send succeeded.
-- Open: Part 6 (the mainnet Vercel project on a temporary host and
-  `check-app-config`), then Step 7.
+- **Part 6 passed (2026-11-29)**
+  (`evidence/step6/check-app-config-mainnet-2026-11-29.txt`). The mainnet
+  Vercel project runs on the temporary host
+  `https://quietstay-mainnet.vercel.app`:
+  - network mainnet, signing `cli`, attestations off;
+  - the fee route on, and no issuer key on the server;
+  - the rights, web-auth and verifier contracts and the fee account as
+    deployed;
+  - stellar.toml matching: the passphrase, the web-auth contract, a
+    SIGNING_KEY, the sign-in endpoint, and the home domain set to this host.
+
+  The on-chain checks passed again, with every entry live until about
+  2027-03-28.
+
+  The first mainnet passkey wallet was made on this host on 2026-11-28:
+  tx `d864b0ec078702a3faea82ae4a1301c0af31d91157fcbd8b3909ed7911d09b42`,
+  fee 0.1600967 XLM, paid by the fee account. It is a test wallet:
+  - It is bound to this host, so it cannot sign on `quietstay.app` after
+    the move.
+  - The Wallet screen has no send-out, and USDC leaves it only as a
+    QuietStay payment.
+  - So it gets exactly the 1 USDC it spends on a passkey-approved rental in
+    Step 7.
+- Open: Step 7.
 
 ### Step 7 — Mainnet pilot, evidence and documentation
 - Date:
