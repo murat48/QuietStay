@@ -2805,9 +2805,21 @@ of the spec, the rest at the second review of `def5eb6`.
     real Freighter signature: the first wallet-signed issuance on mainnet
     is that test, with the CLI as the fallback.
   - Arbiter decisions stay CLI only.
+- **Week #6 (2026-11-30), the first issuance after the wallet path was
+  deployed.**
+  - Issue tx
+    `f60dcbb4cce8e62454624f31cc0b1ca36d93942057ec7f519b373168d7a3344e`
+    (ledger 65758357), 22:31:31 UTC, source the issuer, fee 0.1151798 XLM.
+    `next_id` 7.
+  - Held by the renter account `GCLW…PFXW`, week 2026-12-14 → 2026-12-21
+    (sample: Lara, Antalya; 2 bedrooms, sleeps 4).
+  - Listed for rent by the renter at 22:33 UTC: the pilot's active listing.
+  - Its attestation is `ed25519-sep53`, signed 22:32:20 UTC. I verified it
+    against `issuer()`: all checks passed.
+  - You signed the issuance and the attestation on `/issue`. The chain
+    cannot show which tool signed; what you saw on screen is the record of
+    that.
 - Open:
-  - Push and redeploy for the wallet signing path; then the first
-    wallet-signed issuance (an active listing or a reviewer's week).
   - The demo video; its link goes in EVIDENCE_GUIDE.md.
   - Spend the passkey wallet's 1 USDC on a QuietStay payment (a second
     passkey approval, which empties the wallet).
