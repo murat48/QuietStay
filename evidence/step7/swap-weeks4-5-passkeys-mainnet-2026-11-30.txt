@@ -1,0 +1,39 @@
+QuietStay Phase 3, Step 7: the mainnet swap of weeks #4 and #5, both sides passkey wallets
+Read from mainnet on 2026-11-30 (UTC) through https://mainnet.sorobanrpc.com and https://horizon.stellar.org.
+Nothing below was signed by the reader; these are reads and simulations with a public key as the source.
+
+Rights contract   CCX2EEVMWOWHY65NOZBZACBIVR2ICNE2G4F56Z5Q2RHAADS5QW7ZPO3C
+Wallet A (maker)  CCJ5THXRWTPIZKTP53ZFQZPE2VGRGEWVYCMPNB2F3HQWJVUL32G6RX6Y  passkey wallet, created 2026-11-28 (tx d864b0ec...)
+Wallet B (taker)  CAOMRQREO33XBJW5F3Y6KS5M5B3RN4UT7GE6BV2XIGJ7AV5EAJXG4GIG  passkey wallet, created 2026-11-29 22:56 UTC (tx 221c88aecae67acf5269bd081e461e62c388918f4f45faf99830a388241b925d), on a second device
+Issuer            GA6IZVBLAAOXPC3LAG4NPU242RAY4DV52QOA7R2STHJWY6EOWXTPQO2M
+Fee account       GAFUKNHZH75WFSKROERLTKGBXRDP7ZYHKMIQPVJ5CICSYX32VFB67NS4  (pays every passkey transaction)
+
+Both wallets are controlled by the same operator, as are all pilot accounts. Their passkeys are
+synced through one Google account; each wallet accepts only its own passkey, fixed on chain at creation.
+
+Weeks (sample details, attested by the issuer with the CLI, ed25519-sep53, verified against issuer())
+  #4  2026-12-20 .. 2026-12-27 UTC  Marmaris, Mugla, Turkey; 2 bedrooms, sleeps 4; sea view, balcony, pool
+  #5  2026-12-06 .. 2026-12-13 UTC  Bodrum, Mugla, Turkey; 1 bedroom, sleeps 3; garden view, pool
+
+Transactions (all SUCCESS)
+  ledger    hash                                                              call             authorized by
+  65748335  aef50c046137916140bd2435aeb27ac1d324ed80aee88130dba8b0aa3c68dcce  issue #4 -> A    issuer (CLI); envelope reviewed with tx-review before signing
+  65748456  d27a9b0dfcfce5f0942090ed133130e5e40c7af4ca983d5c97490bbfbff12a8f  issue #5 -> B    issuer (CLI)
+  65748473  82c9ec04bbce1ed2ed074280724712d57d7972e2b78819044847976c9ae1bcae  list #5          passkey B
+  65748481  4642ec28a5af6996a6b93ae0cef81706f59eca76757d961c494f239368e27d36  list #4          passkey A
+  65748553  53a29f0e9b7fd255cdf7b620f7c54a87674ee6fd92fb8f8b883b85e2ee0d74ec  request_record   passkey A (for #5, request #2)
+  65748648  28fc8c011b16b4441a09537a2b5b72838a158f2bd0b3857a364e8bd956e6d0bc  offer_swap       passkey A (swap #1: give #4, want #5)
+  65748702  68a27cdb12c6db077c74128de280ccf6fb969b8b5bc6ccc990bb9895f1a7982f  request_record   passkey B (for #4, request #3)
+  65748738  43352dbdfe4d25778622ab281ce7a87c4e0b2c57e6277a718b22547a4b47c1b8  accept_swap      passkey B (proof for #5, mode 2^64+4, expiry ledger 65749092)
+  65748758  890857c4f5ac3e2513b5206ab6ed06b56839cbf2ddd5887bbac1702bf811ba00  complete_swap    passkey A (both proofs verified in one transaction)
+  complete_swap was submitted 2026-11-30 09:11:32 UTC; the fee was 0.0096567 XLM, paid by the fee account.
+
+The records were exchanged off chain through the request and reply links between the two devices;
+each side's browser checked the other's record against the on-chain commitment before it committed.
+
+State after the swap
+  right 4  holder B (CAOMRQ...G4GIG), new commitment 2b0d6a67b7be90469e6c6ed78c23aceab8b2e83128821ed327e46a77b709426e, listing removed
+  right 5  holder A (CCJ5TH...RX6Y),  new commitment 15608f522a4b313e373cdc7f7a112fa691bf8072682adcabff7f3de35ad2867a, listing removed
+  get_swap(1) and get_swap_acceptance(1): none (deleted on completion)
+  next_id 6, next_swap_id 2
+  No USDC moved. Fee account 4.3543682 XLM.

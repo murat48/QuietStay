@@ -2703,6 +2703,44 @@ of the spec, the rest at the second review of `def5eb6`.
   - Evidence: `evidence/step7/dispute-escrow2/onchain-mainnet-2026-11-29.txt`.
   - The app has no arbiter screen, by design: the script is the arbiter's
     only tool. You asked why on the day, so the evidence guide should say it.
+- **Your decision (2026-11-30): the swap is between two passkey wallets.**
+  Weeks #4 and #5 were issued for it. Wallet B is a second passkey wallet,
+  made on a second device because one browser was only tested with one
+  passkey wallet. Both passkeys are synced through one Google account. That
+  is harmless: each wallet accepts only its own passkey, fixed on chain at
+  creation. If the wrong passkey is picked, sign-in fails and nothing is
+  signed.
+- **Swap of weeks #4 and #5 (2026-11-30), both sides passkey wallets.**
+  - Wallet B `CAOMRQREO33XBJW5F3Y6KS5M5B3RN4UT7GE6BV2XIGJ7AV5EAJXG4GIG` was
+    created 2026-11-29 22:56 UTC (tx `221c88ae…`). The fee account paid.
+  - Issued:
+    - #4 → wallet A: tx `aef50c04…`. I reviewed the envelope before you
+      signed.
+    - #5 → wallet B: tx `d27a9b0d…`. Its details say Bodrum, not Marmaris.
+      That was your entry; left as is.
+  - Both attestations were signed with the CLI and verified.
+  - Both weeks were listed for rent (`82c9ec04…`, `4642ec28…`). The listings
+    did not block the swap, and the swap removed them.
+  - Your question: B did not see A's record request in the app. That is by
+    design: the requester sends the request link through their own channel,
+    since the key the record is sealed to is in the link. Worth a line in
+    the evidence guide.
+  - The swap:
+    - A `request_record` for #5: `53a29f0e…`.
+    - A `offer_swap`, swap #1: `28fc8c01…`.
+    - B `request_record` for #4: `68a27cdb…`.
+    - B `accept_swap`: `43352dbd…`. The proof expires at ledger 65749092.
+    - A `complete_swap`: tx
+      `890857c4f5ac3e2513b5206ab6ed06b56839cbf2ddd5887bbac1702bf811ba00`
+      (ledger 65748758), about 100 seconds after the accept.
+  - On chain:
+    - #4 is held by B and #5 by A, both with new commitments;
+    - the swap entries are deleted;
+    - no USDC moved;
+    - the fee account holds 4.3543682 XLM.
+  - Evidence: `evidence/step7/swap-weeks4-5-passkeys-mainnet-2026-11-30.txt`.
+  - Each passkey wallet approved its own side of the swap: A twice
+    (offer, complete) and B once (accept).
 - Open:
   - Escrow #1: the owner collects after 2026-11-30 19:00 UTC.
   - Spend the passkey wallet's 1 USDC on a QuietStay payment (a second
