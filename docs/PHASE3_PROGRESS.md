@@ -2819,7 +2819,21 @@ of the spec, the rest at the second review of `def5eb6`.
   - You signed the issuance and the attestation on `/issue`. The chain
     cannot show which tool signed; what you saw on screen is the record of
     that.
+- **Passkey wallet A rents week #6 (2026-11-30): its 1 USDC spent.**
+  - A's `create_rental_offer`: `325a0f23…22e2`, check-in 2026-12-14
+    00:00 UTC. A passkey approval; the fee account paid.
+  - Accepted with a proof by `GCLW…`: `4d4a10d5…58f2`. 1 USDC went from
+    wallet A into escrow #3 (`Funded`).
+  - Wallet A holds 0 USDC, and so does B: both are empty before the move to
+    `quietstay.app`.
+  - The pilot total is 4.0662600 USDC.
+  - #6's listing went with the rental, so no week is listed now.
+  - `GCLW…` may collect from 2026-12-15 00:00 UTC (03:00 TR).
+  - Evidence: `evidence/step7/rental-week6-passkey-renter-mainnet-2026-11-30.txt`.
 - Open:
+  - Escrow #3: `GCLW…` collects from 2026-12-15 00:00 UTC.
+  - An active listing, if wanted: #3 (buyer), #4 (wallet B) or #5
+    (wallet A) are free.
   - The demo video; its link goes in EVIDENCE_GUIDE.md.
   - Spend the passkey wallet's 1 USDC on a QuietStay payment (a second
     passkey approval, which empties the wallet).
