@@ -2770,9 +2770,21 @@ of the spec, the rest at the second review of `def5eb6`.
   - The fallback-wallet screenshot was taken on the mainnet app in headless
     Chromium with WebAuthn removed
     (`evidence/step7/passkey-fallback-unsupported-browser.png` and `.txt`).
+- **Escrow #1 paid out (2026-11-30), 26 h after check-in.**
+  - I simulated `collect(owner, 1)` with the owner's public key first, and
+    it was accepted.
+  - You collected in the browser with Freighter: tx
+    `0f2006c3d4ba039e0ee994395eed81c118a18ef7bde850ff12c770b52d8d8534`
+    (ledger 65757256), 2026-11-30 20:59:45 UTC. Check-in was 2026-11-29
+    19:00 UTC.
+  - `get_escrow(1)` is `PaidOut`.
+  - USDC: owner 1.0000000, contract 0 (no open escrows).
+  - Evidence: `evidence/step7/rental-week1-payout-mainnet-2026-11-30.txt`.
+  - EVIDENCE_GUIDE.md and EVIDENCE.md are filled in.
+  - **With this, every mainnet item the SOW names is done:** the sale, the
+    payout after the first night, the dispute, the swap and the
+    passkey-approved transactions.
 - Open:
-  - Escrow #1: the owner collects after 2026-11-30 19:00 UTC. Then fill in
-    the collect hash in EVIDENCE_GUIDE.md and evidence-phase3.md.
   - The demo video; its link goes in EVIDENCE_GUIDE.md.
   - Spend the passkey wallet's 1 USDC on a QuietStay payment (a second
     passkey approval, which empties the wallet).

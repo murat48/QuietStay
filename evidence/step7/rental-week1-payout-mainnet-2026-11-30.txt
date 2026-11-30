@@ -1,0 +1,26 @@
+QuietStay Phase 3, Step 7: the rental of week #1 (escrow #1), paid out more than 24 hours after check-in, on mainnet
+Read from mainnet on 2026-11-30 (UTC) through https://mainnet.sorobanrpc.com and https://horizon.stellar.org.
+
+Rights contract CCX2EEVMWOWHY65NOZBZACBIVR2ICNE2G4F56Z5Q2RHAADS5QW7ZPO3C
+Owner   GCOZRJHTJCFIM6ANUB3KF7JPZ2QZUP6TUSEHNH3HAZCV5EDYJXAYA4SN
+Renter  GCLWFIHSNIJTJCEPUZBJKH77EHCQOLLZ75SU7PXWIEUZAIHNUZYKPFXW
+
+Transactions (all SUCCESS)
+  2026-11-29 11:43:21 UTC  bcb848acba17636bfc28c6218ac08a734b14f5ddd5895028b6a56b1795b28c94  list (owner)
+  2026-11-29 15:42:48 UTC  070d03ba91c0a348506d5c45b94671965b8ae8c8e9d32a4215a7c36b7adf8803  create_rental_offer (renter), check-in 2026-11-29 19:00 UTC
+  2026-11-29 15:43:48 UTC  3c0171cf47815810a45dc4f4b6d15110cca70024d479840eaf8d861d80cf53c5  accept_rental (owner, with a proof); 1 USDC into escrow #1
+  2026-11-30 20:59:45 UTC  0f2006c3d4ba039e0ee994395eed81c118a18ef7bde850ff12c770b52d8d8534  collect (owner), ledger 65757256, fee 0.0010558 XLM
+
+Timing
+  check_in    1795978800 = 2026-11-29 19:00:00 UTC
+  collect     2026-11-30 20:59:45 UTC = check-in + 25 h 59 min 45 s   (the contract allows it from check-in + 24 h)
+  Before I asked for the collect, a simulation with the owner's public key as the source was accepted.
+  A collect sent before check-in + 24 h is refused (TooEarlyToCollect, #48), shown on testnet in
+  evidence/privacy/2026-11-21-step3-CATUBRZZ-escrow-rejections.txt.
+
+get_escrow(1) after the collect
+  state PaidOut, amount 10000000 (1 USDC), report_hash none, no evidence.
+
+USDC after the collect
+  owner           1.0000000
+  rights contract 0.0000000 (no open escrows)

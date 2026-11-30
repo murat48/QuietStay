@@ -97,7 +97,12 @@ Detail: [sale-week3-passkey-seller-mainnet-2026-11-29.txt](../evidence/step7/sal
 | Listed for rent | [`bcb848ac…8c94`](https://stellar.expert/explorer/public/tx/bcb848acba17636bfc28c6218ac08a734b14f5ddd5895028b6a56b1795b28c94) |
 | Renter's offer, check-in 2026-11-29 19:00 UTC | [`070d03ba…8803`](https://stellar.expert/explorer/public/tx/070d03ba91c0a348506d5c45b94671965b8ae8c8e9d32a4215a7c36b7adf8803) |
 | Accepted with a proof; 1 USDC into escrow #1 | [`3c0171cf…53c5`](https://stellar.expert/explorer/public/tx/3c0171cf47815810a45dc4f4b6d15110cca70024d479840eaf8d861d80cf53c5) |
-| **Collected by the owner, after check-in + 24 h** | _pending: from 2026-11-30 19:00 UTC_ |
+| **Collected by the owner, after check-in + 24 h** | [`0f2006c3…8534`](https://stellar.expert/explorer/public/tx/0f2006c3d4ba039e0ee994395eed81c118a18ef7bde850ff12c770b52d8d8534), 2026-11-30 20:59:45 UTC |
+
+**What to look for:** check-in is 2026-11-29 19:00 UTC, in the offer's
+arguments. The `collect` closed 26 hours later and paid 1 USDC to the owner,
+and the escrow is `PaidOut`. Detail:
+[rental-week1-payout-mainnet-2026-11-30.txt](../evidence/step7/rental-week1-payout-mainnet-2026-11-30.txt).
 
 **The disputed rental (week #2, escrow #2), resolved by the arbiter.**
 
