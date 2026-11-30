@@ -1343,7 +1343,7 @@ export default function IssueScreen() {
           </button>
         )}
         <div className="card" style={{ marginTop: "1rem" }} data-testid="issue-envelope-card">
-          <h3 style={{ marginTop: 0 }}>{readOnly ? "Issue with the CLI" : "Or issue with the CLI"}</h3>
+          <h3 style={{ marginTop: 0 }}>{readOnly ? "Issue: sign in your wallet or with the CLI" : "Or issue with your wallet or the CLI"}</h3>
           <p className="muted">
             {readOnly
               ? "This deployment holds no issuer key, on purpose. "
@@ -1352,7 +1352,8 @@ export default function IssueScreen() {
             owner&apos;s request. You sign it in your wallet (signed in with Freighter), or review, sign and
             send it in your own terminal with <code>scripts/mainnet-sign-submit.sh</code> and paste its hash
             here. Either way the server reads it back from the chain before closing the request, and this
-            browser seals the record to the owner.
+            browser seals the record to the owner. Pick the owner&apos;s request above, then build the envelope:
+            the signing choices appear under it.
           </p>
           <button
             onClick={() => void buildEnvelope()}
