@@ -2,7 +2,9 @@
 
 /**
  * The issuer signs a week's attestation with the Stellar CLI (2026-11-29), on a
- * deployment that holds no issuer key (`cli` mode, mainnet).
+ * deployment that holds no issuer key (`cli` mode, mainnet), or, signed in
+ * with a browser wallet that holds the issuer key (Freighter), in that wallet
+ * (2026-12-01). Both sign the same bytes as a SEP-53 message.
  *
  * The week's record and the owner's h come from this browser's vault, where
  * issuing left them (`putIssued`). The server builds the payload from them,
@@ -22,9 +24,10 @@ import { cliAttestCommand, signatureFromCliOutput } from "@/lib/cli-attest";
 import { NETWORK } from "@/lib/config";
 import { describeError } from "@/lib/format";
 import { getIssued } from "@/lib/vault";
+import { signMessageWithWallet } from "@/lib/wallet-kit";
 
 export function CliAttest({ rightId }: { rightId: number }) {
-  const { authFetch } = useWallet();
+  const { authFetch, kind, address } = useWallet();
   const [prepared, setPrepared] = useState<{ payload: AttestationPayload; message: string } | null>(null);
   const [pasted, setPasted] = useState("");
   const [busy, setBusy] = useState(false);
@@ -65,42 +68,65 @@ export function CliAttest({ rightId }: { rightId: number }) {
   }, [authFetch, rightId]);
 
   const signature = signatureFromCliOutput(pasted);
+  const keepSignature = useCallback(async (value: string) => {
+    if (!prepared) return;
+    const res = await authFetch("/api/attestation/sign", {
+      method: "POST",
+      body: JSON.stringify({
+        attestation: {
+          payload: prepared.payload,
+          signature: { alg: "ed25519-sep53", key: prepared.payload.issuer, value },
+        },
+      }),
+    });
+    const body = (await res.json()) as { error?: string };
+    if (!res.ok) throw new Error(body.error ?? "the attestation was not kept");
+    setDone(true);
+    setPrepared(null);
+    setPasted("");
+  }, [authFetch, prepared]);
+
   const keep = useCallback(async () => {
     if (!prepared || !signature) return;
     setBusy(true);
     setError(null);
     try {
-      const res = await authFetch("/api/attestation/sign", {
-        method: "POST",
-        body: JSON.stringify({
-          attestation: {
-            payload: prepared.payload,
-            signature: { alg: "ed25519-sep53", key: prepared.payload.issuer, value: signature },
-          },
-        }),
-      });
-      const body = (await res.json()) as { error?: string };
-      if (!res.ok) throw new Error(body.error ?? "the attestation was not kept");
-      setDone(true);
-      setPrepared(null);
-      setPasted("");
+      await keepSignature(signature);
     } catch (caught) {
       setError(describeError(caught));
     } finally {
       setBusy(false);
     }
-  }, [authFetch, prepared, signature]);
+  }, [prepared, signature, keepSignature]);
+
+  /** The wallet signs the same bytes as a SEP-53 message (the message is UTF-8 text). */
+  const signInWallet = useCallback(async () => {
+    if (!prepared || !address) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const bytes = Uint8Array.from(atob(prepared.message), (c) => c.charCodeAt(0));
+      const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      const value = await signMessageWithWallet(text, address);
+      if (!/^[A-Za-z0-9+/]{86}==$/.test(value)) throw new Error("the wallet did not return a 64-byte base64 signature");
+      await keepSignature(value);
+    } catch (caught) {
+      setError(describeError(caught));
+    } finally {
+      setBusy(false);
+    }
+  }, [prepared, address, keepSignature]);
 
   const command = prepared ? cliAttestCommand(prepared.message, identity) : "";
   const p = prepared?.payload;
 
   return (
     <div className="card" data-testid={`cli-attest-${rightId}`}>
-      <h3 style={{ marginTop: 0 }}>Attestation for right #{rightId}, signed with the CLI</h3>
+      <h3 style={{ marginTop: 0 }}>Attestation for right #{rightId}</h3>
       <p className="muted" style={{ marginTop: 0 }}>
         What the listing shows about the place — the town, bedrooms, how many it sleeps, what it offers — and
         the fee status come from your signed attestation. Never the resort, the unit or the deed. You sign it in
-        your own terminal as a message (SEP-53): it is not a transaction and nothing is sent to the network.
+        your wallet or your own terminal as a message (SEP-53): it is not a transaction and nothing is sent to the network.
       </p>
       {done ? (
         <div className="note accent" data-testid="cli-attest-done">
@@ -136,6 +162,18 @@ export function CliAttest({ rightId }: { rightId: number }) {
             <dt>Valid</dt>
             <dd>until {p?.expires_at.slice(0, 10)}</dd>
           </dl>
+          {kind === "wallet" ? (
+            <div className="note" data-testid="cli-attest-wallet">
+              <p style={{ marginTop: 0 }}>
+                <strong>Sign it in your wallet.</strong> Your wallet shows the message: it starts with{" "}
+                <code>QuietStay-Attestation-v2:</code> and names this right, the contract and the network.
+              </p>
+              <button className="primary" disabled={busy} onClick={() => void signInWallet()} data-testid="cli-attest-wallet-sign">
+                {busy ? "waiting for your wallet…" : "Sign with my wallet and keep it"}
+              </button>
+              <p className="muted" style={{ marginBottom: 0 }}>Or sign it with the CLI:</p>
+            </div>
+          ) : null}
           <div>
             <strong>2.</strong> Run this in your terminal:
             <textarea readOnly className="mono" value={command} style={{ minHeight: "5rem", width: "100%" }} onFocus={(e) => e.currentTarget.select()} data-testid="cli-attest-command" />

@@ -218,7 +218,7 @@ interface IssueResult {
 }
 
 export default function IssueScreen() {
-  const { standing, readOnly, authFetch, authenticated, kind } = useWallet();
+  const { standing, readOnly, authFetch, authenticated, kind, sign, submitSigned } = useWallet();
 
   const [tab, setTab] = useState<Tab>("form");
   const [recordText, setRecordText] = useState(() => JSON.stringify(TEMPLATE, null, 2));
@@ -507,14 +507,13 @@ export default function IssueScreen() {
     }
   }, [authFetch, recordText, selected]);
 
-  const confirmEnvelope = useCallback(async () => {
-    if (!envelope) return;
-    setBusy(true);
-    setError(null);
-    try {
+  /** Close the ask once the issue transaction `hash` is on chain (the server reads it back). */
+  const confirmHash = useCallback(
+    async (hash: string) => {
+      if (!envelope) return;
       const response = await authFetch("/api/issue/confirm", {
         method: "POST",
-        body: JSON.stringify({ tx_hash: txHash.trim(), record: JSON.parse(envelope.recordText), request_id: envelope.ask.id }),
+        body: JSON.stringify({ tx_hash: hash.trim(), record: JSON.parse(envelope.recordText), request_id: envelope.ask.id }),
       });
       const body = (await response.json()) as Omit<IssueResult, "issuedText" | "reply" | "delivered"> & { error?: string };
       if (!response.ok) throw new Error(body.error ?? "the issuance could not be confirmed");
@@ -526,12 +525,52 @@ export default function IssueScreen() {
       await putPendingIssue(null, envelope.ask.id);
       setEnvelope(null);
       setTxHash("");
+    },
+    [authFetch, envelope, finishIssued],
+  );
+
+  const confirmEnvelope = useCallback(async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await confirmHash(txHash);
     } catch (caught) {
       setError(describeError(caught));
     } finally {
       setBusy(false);
     }
-  }, [authFetch, envelope, txHash, finishIssued]);
+  }, [confirmHash, txHash]);
+
+  /*
+   * The same envelope, signed in the issuer's browser wallet instead of the
+   * CLI (2026-12-01): for an issuer whose key is also in Freighter. The
+   * deployment still holds no issuer key; the wallet shows the transaction and
+   * signs it, /api/tx/submit sends it, and the ask closes as above. The CLI
+   * path, with its review, stays.
+   */
+  const [walletStep, setWalletStep] = useState<string | null>(null);
+  const signEnvelopeInWallet = useCallback(async () => {
+    if (!envelope) return;
+    setBusy(true);
+    setError(null);
+    try {
+      setWalletStep("waiting for your wallet…");
+      const signed = await sign(envelope.xdr);
+      setWalletStep("sending…");
+      const sent = await submitSigned(signed);
+      if (!sent.ok || !sent.successful || !sent.hash) {
+        throw new Error(sent.failure ?? sent.error ?? "the transaction was not accepted");
+      }
+      setTxHash(sent.hash);
+      setWalletStep("reading it from the chain…");
+      await confirmHash(sent.hash);
+    } catch (caught) {
+      setError(describeError(caught));
+    } finally {
+      setWalletStep(null);
+      setBusy(false);
+    }
+  }, [envelope, sign, submitSigned, confirmHash]);
 
   // Taken from the registry rather than compared against configuration, so the
   // button agrees with what the contract would actually accept.
@@ -1310,9 +1349,10 @@ export default function IssueScreen() {
               ? "This deployment holds no issuer key, on purpose. "
               : ""}
             The server builds the unsigned <code>issue</code> transaction from this record and the
-            owner&apos;s request. You review, sign and send it in your own terminal with{" "}
-            <code>scripts/mainnet-sign-submit.sh</code>, then paste its hash here: the server reads it back
-            from the chain before closing the request, and this browser seals the record to the owner.
+            owner&apos;s request. You sign it in your wallet (signed in with Freighter), or review, sign and
+            send it in your own terminal with <code>scripts/mainnet-sign-submit.sh</code> and paste its hash
+            here. Either way the server reads it back from the chain before closing the request, and this
+            browser seals the record to the owner.
           </p>
           <button
             onClick={() => void buildEnvelope()}
@@ -1326,7 +1366,25 @@ export default function IssueScreen() {
               <p className="muted" style={{ marginBottom: "0.3rem" }}>
                 Valid until {envelope.validUntil ? new Date(envelope.validUntil).toLocaleString() : "…"}
                 {envelope.expectedRightId !== null ? <> · it will be right #{envelope.expectedRightId} if nothing is issued first</> : null}.
-                Save it as a file, then run:
+              </p>
+              {kind === "wallet" ? (
+                <div className="note" style={{ marginBottom: "0.8rem" }} data-testid="issue-wallet-sign">
+                  <p style={{ marginTop: 0 }}>
+                    <strong>Sign it in your wallet.</strong> Your wallet shows the <code>issue</code> call; check the
+                    owner&apos;s account and the week before you approve. The app sends it and closes the request.
+                  </p>
+                  <button
+                    className="primary"
+                    onClick={() => void signEnvelopeInWallet()}
+                    disabled={busy}
+                    data-testid="issue-wallet-sign-send"
+                  >
+                    {walletStep ?? "Sign and send with my wallet"}
+                  </button>
+                </div>
+              ) : null}
+              <p className="muted" style={{ marginBottom: "0.3rem" }}>
+                {kind === "wallet" ? "Or save it as a file and sign it with the CLI:" : "Save it as a file, then run:"}
               </p>
               <textarea readOnly className="mono" value={envelope.xdr} style={{ minHeight: "5rem" }} data-testid="issue-envelope-xdr" />
               <p>

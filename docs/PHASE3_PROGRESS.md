@@ -2784,7 +2784,30 @@ of the spec, the rest at the second review of `def5eb6`.
   - **With this, every mainnet item the SOW names is done:** the sale, the
     payout after the first night, the dispute, the swap and the
     passkey-approved transactions.
+- **Your decision (2026-12-01): the issuer can sign with the CLI or with
+  Freighter.** Signing each issuance and attestation through the CLI was
+  slow for you, and the issuer key is already in Freighter (decision 5 of the
+  pilot limitations). The app change, with the contract unchanged:
+  - On `/issue`, after "Build the envelope", an issuer signed in with a
+    wallet (Freighter, SEP-10) gets "Sign and send with my wallet". The
+    wallet signs the same envelope, `/api/tx/submit` sends it, and the ask
+    closes through `/api/issue/confirm` as before. The CLI path, with
+    `tx-review`, stays next to it.
+  - The attestation card gets "Sign with my wallet and keep it". The
+    browser decodes the same bytes to text, and Freighter's `signMessage`
+    signs them as SEP-53. The server checks the signature exactly as for the
+    CLI. A wallet that signs another way is refused, and the CLI still
+    works.
+  - The deployment still holds no issuer key. What the wallet path gives up
+    is `tx-review`'s independent reading; Freighter shows the call instead.
+  - Checks: `tsc` clean; lint has the same 2 errors as before; `test:app`
+    102/102; `next build` in mainnet `cli` mode passed. Not yet tried with a
+    real Freighter signature: the first wallet-signed issuance on mainnet
+    is that test, with the CLI as the fallback.
+  - Arbiter decisions stay CLI only.
 - Open:
+  - Push and redeploy for the wallet signing path; then the first
+    wallet-signed issuance (an active listing or a reviewer's week).
   - The demo video; its link goes in EVIDENCE_GUIDE.md.
   - Spend the passkey wallet's 1 USDC on a QuietStay payment (a second
     passkey approval, which empties the wallet).

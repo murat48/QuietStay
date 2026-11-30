@@ -49,7 +49,7 @@ can never be read as a v2 one. See [`src/lib/attestation.ts`](../src/lib/attesta
 | `alg` | What is signed | Who signs | Where |
 | --- | --- | --- | --- |
 | `ed25519` | the signing input itself | the issuer key on the server, or `npm run attest` | the testnet demo (`server` mode) |
-| `ed25519-sep53` | SHA-256(`"Stellar Signed Message:\n"` \|\| signing input), [SEP-53](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0053.md) | the issuer, in their own terminal, with `stellar message sign --base64` | mainnet and any `cli` deployment (2026-11-29) |
+| `ed25519-sep53` | SHA-256(`"Stellar Signed Message:\n"` \|\| signing input), [SEP-53](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0053.md) | the issuer, in their own terminal with `stellar message sign --base64`, or in a browser wallet that holds the issuer key (Freighter's `signMessage`, from 2026-12-01) | mainnet and any `cli` deployment (2026-11-29) |
 
 The payload is the same either way; only how the bytes were signed differs. A
 verifier checks the signature the way `alg` names, and an attestation labelled
@@ -67,6 +67,9 @@ a week on `/issue` the issuer signs its attestation there:
    this is done right after issuing.
 2. The issuer runs `stellar message sign --base64 --sign-with-key <issuer identity> <that base64>`.
    It signs a message, not a transaction, and sends nothing.
+   Or, signed in on `/issue` with Freighter as the issuer, they press "Sign with my
+   wallet": the browser decodes the same bytes to text and Freighter signs them
+   as a SEP-53 message. Either signature is checked the same way in step 3.
 3. `POST /api/attestation/sign { attestation }` with the signature pasted
    back. The server checks it against `issuer()` read from the contract, then
    keeps it in the store under this contract's key. In `cli` mode the shipped
