@@ -1,0 +1,12 @@
+passkey-fallback-unsupported-browser.png, taken 2026-11-30 from https://quietstay-mainnet.vercel.app/
+
+How: headless Chromium (Playwright), with window.PublicKeyCredential removed before the page loads,
+the way a browser without WebAuthn presents itself. It opened the home page and pressed "Use a passkey".
+Nothing was signed or sent.
+
+The app showed (data-testid "passkey-unsupported"):
+  Passkeys are not available in this browser. Use a regular Stellar wallet instead — Freighter, xBull,
+  Albedo, Rabet or Hana — from the Connect wallet button. Passkeys work in current desktop Chrome with a
+  platform passkey (Google Password Manager, or Windows Hello on Windows).
+
+The same notice is asserted in e2e/passkey-app.spec.ts.

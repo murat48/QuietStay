@@ -1,7 +1,9 @@
-# QuietStay Phase 2 — protocol, trust model, and boundaries
+# QuietStay — protocol, trust model, and boundaries (Phase 2 and Phase 3)
 
 This document explains what QuietStay is after Phase 2, exactly what it guarantees,
-and exactly what it does not. Where the code and this document could be read
+and exactly what it does not. Phase 3 (browser proofs, passkeys, USDC payments,
+swaps, the mainnet pilot) is in the sections from [What Phase 3 is for](#what-phase-3-is-for)
+on. The pilot's limitations are in [Phase 3 pilot: known limitations](#phase-3-pilot-known-limitations). Where the code and this document could be read
 differently, the code is right and this document is a bug. The proof itself is
 specified in [CIRCUIT.md](./CIRCUIT.md); Phase 1's version of this document is at
 the [last Phase 1 commit](https://github.com/murat48/QuietStay/blob/a1b8ad2edf2953dac7216d36a49d2fb56c47b4b8/docs/DESIGN.md).
@@ -18,6 +20,7 @@ the [last Phase 1 commit](https://github.com/murat48/QuietStay/blob/a1b8ad2edf29
 - [Relationship to SEP-41, and where it diverges](#relationship-to-sep-41-and-where-it-diverges)
 - [Known limitations](#known-limitations)
 - [What Phase 3 is for](#what-phase-3-is-for)
+- [Phase 3 pilot: known limitations](#phase-3-pilot-known-limitations)
 
 ---
 
@@ -497,12 +500,14 @@ Deliberate, and stated so nobody discovers them as surprises:
     control. That would let them make or withdraw asks in that wallet's
     name, but never move a right or money: those need the wallet's own
     passkey on the transaction, and the holder's proof.
-16. **Phase 3: passkey transactions are paid by a builder key on testnet.**
-    `/api/tx/sponsor` signs with `qs-fee-testnet`, only for calls to the
-    rights contract and for smart-wallet creation, with rate limits
-    (docs/PHASE3_SPEC.md §13). It refuses to run on any other network. On
-    mainnet there is no server key: the CLI signing flow
-    (`scripts/mainnet-sign-submit.sh`) is used instead.
+16. **Phase 3: passkey transactions are paid by a builder fee key.**
+    `/api/tx/sponsor` signs as the fee account, only for calls to the rights
+    contract and for smart-wallet creation, with rate limits and a daily
+    budget (docs/PHASE3_SPEC.md §13, decision D18). On mainnet the fee
+    account holds only a few XLM, its key is set in the hosting project and
+    never in a file, and it appears in no argument or authorization. The
+    issuer and arbiter keys are on no server; they sign with the Stellar CLI
+    (`scripts/mainnet-sign-submit.sh`).
 17. **Phase 3: USDC sent to the contract's address directly is stuck
     forever.** A plain USDC transfer to the rights contract, made with the
     token outside every QuietStay function, cannot be recovered by anyone,
@@ -702,4 +707,114 @@ Rules that follow from it:
 - **What the ledger shows.** The two weeks, the two accounts, each side's
   `h'` and key hash, the proofs' public signals and the two new commitments.
   As with a sale, `h'` proves nothing without the record and the secret.
+
+## Phase 3 pilot: known limitations
+
+The mainnet pilot (from 2026-11-28) is a live demonstration with sample rights
+and small amounts of the builder's own money. It is not a user test, and it
+is not a product. Every account that moves money or a right is a test account
+the builder controls, with at most 1 USDC a payment and 5 USDC in all. The
+transactions are listed in the [evidence guide](./EVIDENCE_GUIDE.md).
+
+### The four the scope names
+
+1. **No independent security audit.** The contracts were tested (unit, fuzz,
+   outside-account and rejected-case runs on testnet) and reviewed by the
+   builder against the [pre-launch checklist](./PRELAUNCH_CHECKLIST.md).
+   Nobody independent has audited them. An audit is planned before any
+   commercial launch.
+2. **No production trusted setup.** The Groth16 keys come from the
+   builder's single-party development ceremony
+   ([above](#the-development-trusted-setup--non-production)). Whoever ran it
+   could forge a proof. A forged proof still cannot move a week without its
+   holder's own signature, but the proof's guarantee is only as good as
+   that ceremony.
+3. **No resort or legal validation.**
+   - The weeks are sample rights, issued with sample details.
+   - An attestation is the issuer's signed word about a week (town, size,
+     fees), checked by nobody else.
+   - No resort, property manager or registry recognizes these rights, and
+     holding one gives no legal title.
+   - Check-in is not verified on chain. The rental hold is purely
+     time-based: 24 hours after the stated check-in.
+4. **The pilot arbiter is a builder-controlled account.** It can act only on
+   a disputed escrow, and only to pay that escrow's own owner or refund its
+   own renter the escrow's own amount
+   ([above](#the-rental-escrow-and-the-pilot-arbiter)). But the decision
+   itself is the builder's, not an independent service's. It acts through
+   `scripts/arbiter-resolve.sh` in the builder's terminal; the app has no
+   arbiter screen.
+
+### Specific to this pilot
+
+5. **The test keys are also in a browser wallet.** The six mainnet test
+   identities live in the Stellar CLI keystore, and the builder also imported
+   them into Freighter for the browser flows (owner, buyer, renter, and for
+   convenience the issuer, arbiter and fee keys). A compromise of that
+   browser profile would expose them. Each holds only a few XLM, at most a
+   few USDC.
+6. **Passkey wallets are tied to the host and the browser.**
+   - A passkey belongs to the web address it was made on, here
+     `quietstay-mainnet.vercel.app`. When the app moves to its own domain,
+     these test wallets can no longer sign through it. Their weeks stay
+     theirs on chain.
+   - With no indexer, the app finds a passkey wallet only in the browser that
+     created it ([limitation 14](#known-limitations)).
+   - The Wallet screen has no send-out. USDC leaves a passkey wallet only
+     as a QuietStay payment. Pilot wallets are therefore given only what they
+     spend.
+   - A passkey wallet can be funded only from a regular Stellar account.
+     There is no on-ramp (out of scope).
+7. **One person on both sides.** The swap ran between two passkey wallets on
+   two devices, both controlled by the builder, with passkeys synced through
+   one Google account. Each wallet accepts only its own passkey, fixed on
+   chain at creation. In real use the two sides are different people.
+8. **Attestations are kept by the app.** On mainnet the issuer signs each
+   attestation in their terminal with `stellar message sign` (SEP-53), and
+   the app keeps it in its key-value store ([ATTESTATION.md](./ATTESTATION.md)).
+   The signature, not the store, is what `/verify` trusts. If the store is
+   lost, a week shows "not attested" until the issuer signs again.
+9. **A wallet warning on sign-in.** Freighter's Blockaid scanner flagged the
+   SEP-10 sign-in on the new host as malicious. Decoded, the challenge is
+   the standard one: sequence 0, two `manageData` operations and a valid
+   server signature. It is a false alarm for a new domain.
+10. **The mainnet app is open to visitors.** Anyone can browse it, verify
+    weeks and sign in. A visitor can make an ask, an offer or a record
+    request, but none of these moves anything unless a builder-held week's
+    holder accepts it with a proof ([why no allowlist](#why-the-pilot-needs-no-allowlist)).
+    Passkey wallet creation and passkey transactions are paid by the fee
+    account, with rate limits and a daily budget.
+11. **Nothing pays out by itself, and no listing can be paused.** The owner
+    presses Collect after check-in + 24 h, and only a week's holder can
+    remove its listing. Both are planned for a later SCF phase
+    ([above](#the-rental-escrow-and-the-pilot-arbiter)).
+12. **A refunded renter keeps the rental right until it ends.** In the
+    pilot's dispute, week #2 stays with the renter until 2026-12-06 after the
+    refund. Nothing can take a right back early, by design.
+13. **Records travel through links the parties send.** A record request goes
+    on chain, but the app has no inbox: the requester sends the request link
+    to the holder through their own channel, because the key the record is
+    sealed to is in the link.
+14. **Ledger detail fades.** Stellar RPC keeps a transaction's events for
+    about a week, and Horizon no longer serves them. The privacy checks were
+    run while the events were available, and their full output is committed
+    ([evidence/privacy/](../evidence/privacy/)).
+
+### The pre-launch checklist
+
+The [pre-launch checklist](./PRELAUNCH_CHECKLIST.md) was completed before
+the mainnet deployment. Every area passed:
+
+- permissions;
+- money movement;
+- proof, offer and escrow reuse;
+- storage and TTL;
+- transaction costs, swap included;
+- configuration;
+- tests.
+
+The deployment was then checked against the reviewed build
+([check-deployment](../evidence/step6/check-deployment-mainnet-2026-11-28.txt)):
+the WASM hashes, the issuer and arbiter, the USDC contract, the 1 USDC
+payment cap, the verification key and the TTLs.
 

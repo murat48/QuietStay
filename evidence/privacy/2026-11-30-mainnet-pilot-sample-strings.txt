@@ -1,0 +1,22 @@
+run 2026-11-30 (UTC) · network mainnet · a raw-byte scan of every layer (envelope, result, meta) of the 17 pilot transactions
+for the sample strings typed into the mainnet issuance forms: PILOT-MRM, B-201, C-305, D-102, Marmaris, Bodrum, Mugla, sea view, garden view, balcony, parking, terrace.
+The mainnet records themselves live only in the holders' browsers, so check-privacy (2026-11-30-mainnet-pilot.txt) could not search for them; this scan covers their contents.
+
+48e19bb0bbe3 SUCCESS 10116 bytes none of the sample strings
+070d03ba91c0 SUCCESS 12012 bytes none of the sample strings
+3c0171cf4781 SUCCESS 19624 bytes none of the sample strings
+8fb3d2769f2c SUCCESS 10392 bytes none of the sample strings
+1f5fe8914e43 SUCCESS 19804 bytes none of the sample strings
+79ad8091168e SUCCESS 4924 bytes none of the sample strings
+f9b7417187d9 SUCCESS 5000 bytes none of the sample strings
+355895e9de83 SUCCESS 5080 bytes none of the sample strings
+31d924fb4758 SUCCESS 7900 bytes none of the sample strings
+49c63441d0b7 SUCCESS 10260 bytes none of the sample strings
+c15f5dba51e6 SUCCESS 13528 bytes none of the sample strings
+f40ea79d93de SUCCESS 17864 bytes none of the sample strings
+aef50c046137 SUCCESS 10356 bytes none of the sample strings
+d27a9b0dfcfc SUCCESS 10356 bytes none of the sample strings
+28fc8c011b16 SUCCESS 14312 bytes none of the sample strings
+43352dbdfe4d SUCCESS 13608 bytes none of the sample strings
+890857c4f5ac SUCCESS 19268 bytes none of the sample strings
+no sample record string in any layer

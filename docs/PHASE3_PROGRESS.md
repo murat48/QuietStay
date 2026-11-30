@@ -2741,8 +2741,39 @@ of the spec, the rest at the second review of `def5eb6`.
   - Evidence: `evidence/step7/swap-weeks4-5-passkeys-mainnet-2026-11-30.txt`.
   - Each passkey wallet approved its own side of the swap: A twice
     (offer, complete) and B once (accept).
+- **Step 7 documents (2026-11-30).**
+  - `docs/EVIDENCE_GUIDE.md` (new): the one-page guide. Each SOW claim links
+    to its mainnet transaction or file.
+  - EVIDENCE.md: a mainnet pilot section, with every transaction, in
+    `evidence-phase3.md`, regenerated. The generator's contents line no
+    longer shows a stray `###`.
+  - DESIGN.md:
+    - a "Phase 3 pilot: known limitations" section: the four the SOW names
+      plus pilot-specific ones;
+    - the pre-launch checklist summary;
+    - limitation 16 updated to the fee route on mainnet (D18).
+  - `docs/REVIEWER_ACCOUNT.md` (new): the reviewer makes their own passkey
+    wallet, and the builder funds it with 1 USDC from the buyer through
+    `mainnet-sign-submit.sh`. No key is handed over.
+  - The demo script is `docs/DEMO_SCRIPT_PHASE3.md`. It is local and
+    gitignored, like `DEMO_SCRIPT.md`. It proposes one live flow, passkey
+    wallet A renting week #3, which also spends A's 1 USDC. The other flows
+    are shown from their mainnet transactions.
+  - Privacy on mainnet, run while RPC still serves the events:
+    - `check-privacy` over all 17 pilot transactions, with the dispute files
+      as forbidden contents: passed
+      (`evidence/privacy/2026-11-30-mainnet-pilot.txt`);
+    - a raw-byte scan for the sample details typed into the forms: none
+      found (`…-sample-strings.txt`).
+    The mainnet records themselves live only in the browsers, so they were
+    not passed to the check.
+  - The fallback-wallet screenshot was taken on the mainnet app in headless
+    Chromium with WebAuthn removed
+    (`evidence/step7/passkey-fallback-unsupported-browser.png` and `.txt`).
 - Open:
-  - Escrow #1: the owner collects after 2026-11-30 19:00 UTC.
+  - Escrow #1: the owner collects after 2026-11-30 19:00 UTC. Then fill in
+    the collect hash in EVIDENCE_GUIDE.md and evidence-phase3.md.
+  - The demo video; its link goes in EVIDENCE_GUIDE.md.
   - Spend the passkey wallet's 1 USDC on a QuietStay payment (a second
     passkey approval, which empties the wallet).
   - The swap.

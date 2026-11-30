@@ -1,0 +1,242 @@
+  run 2026-11-30T09:17:22.635Z · network mainnet · command: npm run check-privacy -- --network mainnet --tx issue1=48e19bb0bbe316f60a8357a8d5bddbe9e6cbd7479403edff5d4cd79888630dc1 --tx rent1-offer=070d03ba91c0a348506d5c45b94671965b8ae8c8e9d32a4215a7c36b7adf8803 --tx rent1-accept=3c0171cf47815810a45dc4f4b6d15110cca70024d479840eaf8d861d80cf53c5 --tx issue2=8fb3d2769f2c42859f6be23396469361881c2885dbda5113f999dfd1dc42ba0f --tx rent2-accept=1f5fe8914e43ef9145377a5f3df3b23fe6ab45e755e1fb8bcc34ea07773b63bc --tx report=79ad8091168e15973ca1cbb35da4d4d571ab99aa9ab2a8886f7d33e1c9c00714 --tx evid-renter=f9b7417187d9155dd6a3b118f7989ba1ff8e9484e5c3b547072624855f8bc8f2 --tx evid-owner=355895e9de831250a3723439daf5a60e33ced8ee7b176aa7788e6cf90fadea7a --tx resolve=31d924fb4758c12e2bb6760ec7618e7b7bb9d3e4e7e522216d3b5ed9da7be68d --tx issue3=49c63441d0b796212bbd76243535002751fda69b125d5cccec02d1adb588eada --tx sale-offer=c15f5dba51e6bd2143cd36ac2d6983a1fc81d82093eae0a1211a9bc1d86ebdcf --tx sale=f40ea79d93de0beeaef2e266673a03589814074cf7de64014643f403e5c31850 --tx issue4=aef50c046137916140bd2435aeb27ac1d324ed80aee88130dba8b0aa3c68dcce --tx issue5=d27a9b0dfcfce5f0942090ed133130e5e40c7af4ca983d5c97490bbfbff12a8f --tx swap-offer=28fc8c011b16b4441a09537a2b5b72838a158f2bd0b3857a364e8bd956e6d0bc --tx swap-accept=43352dbdfe4d25778622ab281ce7a87c4e0b2c57e6277a718b22547a4b47c1b8 --tx swap-complete=890857c4f5ac3e2513b5206ab6ed06b56839cbf2ddd5887bbac1702bf811ba00 --evidence evidence/step7/dispute-escrow2/1-renter-report.txt --evidence evidence/step7/dispute-escrow2/2-renter-evidence.txt --evidence evidence/step7/dispute-escrow2/3-owner-response.txt --evidence evidence/step7/dispute-escrow2/4-arbiter-decision.txt --out evidence/privacy/2026-11-30-mainnet-pilot.txt
+
+Checking on-chain exposure
+  17 transactions, 51 forbidden values
+  contract the contracts these mainnet transactions call
+
+issue1 — 48e19bb0bbe316f60a8357a8d5bddbe9e6cbd7479403edff5d4cd79888630dc1
+  ✓ no record contents in 3 layers (10116 bytes: envelope, result, meta)
+  call        issue(
+                "GCOZRJHTJCFIM6ANUB3KF7JPZ2QZUP6TUSEHNH3HAZCV5EDYJXAYA4SN",
+                {"end":"1796515200","start":"1795910400"},
+                {"from":"1767225600","until":"1798761600"},
+                "0x0fe2321cf689e0b6e712d981acc9a276c663bf76ec75fd40b5c9ea879443e429",
+              )
+  event topics ["issue","GA6IZVBLAAOXPC3LAG4NPU242RAY4DV52QOA7R2STHJWY6EOWXTPQO2M","GCOZRJHTJCFIM6ANUB3KF7JPZ2QZUP6TUSEHNH3HAZCV5EDYJXAYA4SN"]
+  event data   {"commitment":"0x0fe2321cf689e0b6e712d981acc9a276c663bf76ec75fd40b5c9ea879443e429","right_id":"1"}
+
+rent1-offer — 070d03ba91c0a348506d5c45b94671965b8ae8c8e9d32a4215a7c36b7adf8803
+  ✓ no record contents in 3 layers (12012 bytes: envelope, result, meta)
+  call        create_rental_offer(
+                "GCLWFIHSNIJTJCEPUZBJKH77EHCQOLLZ75SU7PXWIEUZAIHNUZYKPFXW",
+                "1",
+                "10000000",
+                "1796515200",
+                "1795978800",
+                65857132,
+              )
+  event topics ["approve","GCLWFIHSNIJTJCEPUZBJKH77EHCQOLLZ75SU7PXWIEUZAIHNUZYKPFXW","CCX2EEVMWOWHY65NOZBZACBIVR2ICNE2G4F56Z5Q2RHAADS5QW7ZPO3C","USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"]
+  event data   ["10000000",65857132]
+  event topics ["allow","GCLWFIHSNIJTJCEPUZBJKH77EHCQOLLZ75SU7PXWIEUZAIHNUZYKPFXW"]
+  event data   {"amount":"10000000","expiration_ledger":65857132}
+  event topics ["rent_off","GCLWFIHSNIJTJCEPUZBJKH77EHCQOLLZ75SU7PXWIEUZAIHNUZYKPFXW"]
+  event data   {"check_in":"1795978800","expires_at":"1796515200","expires_ledger":65857132,"offer_id":"1","price":"10000000","right_id":"1"}
+
+rent1-accept — 3c0171cf47815810a45dc4f4b6d15110cca70024d479840eaf8d861d80cf53c5
+  ✓ no record contents in 3 layers (19624 bytes: envelope, result, meta)
+  call        accept_rental(
+                "GCOZRJHTJCFIM6ANUB3KF7JPZ2QZUP6TUSEHNH3HAZCV5EDYJXAYA4SN",
+                "1",
+                "10000000",
+                {"a":"0x0d08174f4f66fc4d…1d7296a1 (96 bytes)","b":"0x07f2ae2e933e35fd…ec44657a (192 bytes)","c":"0x0682c60841dbcdfd…969c25df (96 bytes)"},
+                ["7184346033548300276266631670702416477922148602742272961677359049779204842537","12689546268377747904173901263362324411897994724878465939430809070866218386015","1","209481370050797963167561478799516225185","205032518677043128748749269530208747904","201225536847239251349108976427445723589","9540723735226354267069543296646148263","1796515200","65736544","0","47141672889991505413484233980794107822330048321881506326872285819797864993107"],
+              )
+  event topics ["transfer","GCLWFIHSNIJTJCEPUZBJKH77EHCQOLLZ75SU7PXWIEUZAIHNUZYKPFXW","CCX2EEVMWOWHY65NOZBZACBIVR2ICNE2G4F56Z5Q2RHAADS5QW7ZPO3C","USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"]
+  event data   "10000000"
+  event topics ["transfer","GCOZRJHTJCFIM6ANUB3KF7JPZ2QZUP6TUSEHNH3HAZCV5EDYJXAYA4SN","GCLWFIHSNIJTJCEPUZBJKH77EHCQOLLZ75SU7PXWIEUZAIHNUZYKPFXW"]
+  event data   {"commitment":"0x0fe2321cf689e0b6e712d981acc9a276c663bf76ec75fd40b5c9ea879443e429","expires_at":"1796515200","right_id":"1"}
+  event topics ["funded","GCOZRJHTJCFIM6ANUB3KF7JPZ2QZUP6TUSEHNH3HAZCV5EDYJXAYA4SN","GCLWFIHSNIJTJCEPUZBJKH77EHCQOLLZ75SU7PXWIEUZAIHNUZYKPFXW"]
+  event data   {"amount":"10000000","check_in":"1795978800","escrow_id":"1","expires_at":"1796515200","offer_id":"1","right_id":"1"}
+
+issue2 — 8fb3d2769f2c42859f6be23396469361881c2885dbda5113f999dfd1dc42ba0f
+  ✓ no record contents in 3 layers (10392 bytes: envelope, result, meta)
+  call        issue(
+                "GCOZRJHTJCFIM6ANUB3KF7JPZ2QZUP6TUSEHNH3HAZCV5EDYJXAYA4SN",
+                {"end":"1796515200","start":"1795910400"},
+                {"from":"1767225600","until":"1798761600"},
+                "0x3aff5adc81a12facb3d03458c7f2d66640baf2b0e57c61d17d92f9ac840aa59b",
+              )
+  event topics ["issue","GA6IZVBLAAOXPC3LAG4NPU242RAY4DV52QOA7R2STHJWY6EOWXTPQO2M","GCOZRJHTJCFIM6ANUB3KF7JPZ2QZUP6TUSEHNH3HAZCV5EDYJXAYA4SN"]
+  event data   {"commitment":"0x3aff5adc81a12facb3d03458c7f2d66640baf2b0e57c61d17d92f9ac840aa59b","right_id":"2"}
+
+rent2-accept — 1f5fe8914e43ef9145377a5f3df3b23fe6ab45e755e1fb8bcc34ea07773b63bc
+  ✓ no record contents in 3 layers (19804 bytes: envelope, result, meta)
+  call        accept_rental(
+                "GCOZRJHTJCFIM6ANUB3KF7JPZ2QZUP6TUSEHNH3HAZCV5EDYJXAYA4SN",
+                "2",
+                "10000000",
+                {"a":"0x01ddd50f6221454e…927a0296 (96 bytes)","b":"0x0fda710e8e862eab…315d1b24 (192 bytes)","c":"0x162f792d07b43ba4…8ad5d8c4 (96 bytes)"},
+                ["26685318321359010247412809651106034454069586954359282018385221974084322764187","50819375011449688674216659646972852845564192371948459323147810341069315042769","2","209481370050797963167561478799516225185","205032518677043128748749269530208747904","201225536847239251349108976427445723589","9540723735226354267069543296646148263","1796515200","65737002","0","14045516983641321147814414141692172867426260153928748913455470586368547738198"],
+              )
+  event topics ["transfer","GCLWFIHSNIJTJCEPUZBJKH77EHCQOLLZ75SU7PXWIEUZAIHNUZYKPFXW","CCX2EEVMWOWHY65NOZBZACBIVR2ICNE2G4F56Z5Q2RHAADS5QW7ZPO3C","USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"]
+  event data   "10000000"
+  event topics ["transfer","GCOZRJHTJCFIM6ANUB3KF7JPZ2QZUP6TUSEHNH3HAZCV5EDYJXAYA4SN","GCLWFIHSNIJTJCEPUZBJKH77EHCQOLLZ75SU7PXWIEUZAIHNUZYKPFXW"]
+  event data   {"commitment":"0x3aff5adc81a12facb3d03458c7f2d66640baf2b0e57c61d17d92f9ac840aa59b","expires_at":"1796515200","right_id":"2"}
+  event topics ["funded","GCOZRJHTJCFIM6ANUB3KF7JPZ2QZUP6TUSEHNH3HAZCV5EDYJXAYA4SN","GCLWFIHSNIJTJCEPUZBJKH77EHCQOLLZ75SU7PXWIEUZAIHNUZYKPFXW"]
+  event data   {"amount":"10000000","check_in":"1795980600","escrow_id":"2","expires_at":"1796515200","offer_id":"2","right_id":"2"}
+
+report — 79ad8091168e15973ca1cbb35da4d4d571ab99aa9ab2a8886f7d33e1c9c00714
+  ✓ no record contents in 3 layers (4924 bytes: envelope, result, meta)
+  public by design: SHA-256 of evidence/step7/dispute-escrow2/1-renter-report.txt (a2f2b070388cb7384d600e59201dadbb6cb21117b46a8fc66ada5d0ace9ed31b) is on chain here, as it should be
+  call        report_problem(
+                "GCLWFIHSNIJTJCEPUZBJKH77EHCQOLLZ75SU7PXWIEUZAIHNUZYKPFXW",
+                "2",
+                "0xa2f2b070388cb7384d600e59201dadbb6cb21117b46a8fc66ada5d0ace9ed31b",
+              )
+  event topics ["dispute","GCLWFIHSNIJTJCEPUZBJKH77EHCQOLLZ75SU7PXWIEUZAIHNUZYKPFXW"]
+  event data   {"escrow_id":"2","evidence_hash":"0xa2f2b070388cb7384d600e59201dadbb6cb21117b46a8fc66ada5d0ace9ed31b"}
+
+evid-renter — f9b7417187d9155dd6a3b118f7989ba1ff8e9484e5c3b547072624855f8bc8f2
+  ✓ no record contents in 3 layers (5000 bytes: envelope, result, meta)
+  public by design: SHA-256 of evidence/step7/dispute-escrow2/1-renter-report.txt (a2f2b070388cb7384d600e59201dadbb6cb21117b46a8fc66ada5d0ace9ed31b) is on chain here, as it should be
+  public by design: SHA-256 of evidence/step7/dispute-escrow2/2-renter-evidence.txt (91b2b04efb1caa2cd231482fbdae5c67a1662edd218720aa42cdd9b2fde56f18) is on chain here, as it should be
+  call        submit_evidence(
+                "GCLWFIHSNIJTJCEPUZBJKH77EHCQOLLZ75SU7PXWIEUZAIHNUZYKPFXW",
+                "2",
+                "0x91b2b04efb1caa2cd231482fbdae5c67a1662edd218720aa42cdd9b2fde56f18",
+              )
+  event topics ["evidence","GCLWFIHSNIJTJCEPUZBJKH77EHCQOLLZ75SU7PXWIEUZAIHNUZYKPFXW"]
+  event data   {"escrow_id":"2","evidence_hash":"0x91b2b04efb1caa2cd231482fbdae5c67a1662edd218720aa42cdd9b2fde56f18"}
+
+evid-owner — 355895e9de831250a3723439daf5a60e33ced8ee7b176aa7788e6cf90fadea7a
+  ✓ no record contents in 3 layers (5080 bytes: envelope, result, meta)
+  public by design: SHA-256 of evidence/step7/dispute-escrow2/1-renter-report.txt (a2f2b070388cb7384d600e59201dadbb6cb21117b46a8fc66ada5d0ace9ed31b) is on chain here, as it should be
+  public by design: SHA-256 of evidence/step7/dispute-escrow2/2-renter-evidence.txt (91b2b04efb1caa2cd231482fbdae5c67a1662edd218720aa42cdd9b2fde56f18) is on chain here, as it should be
+  public by design: SHA-256 of evidence/step7/dispute-escrow2/3-owner-response.txt (35674fb0c2a9db1250bfa0c25e471ca76bcb4fcd1fb7c7b3a041e16d255eb5a5) is on chain here, as it should be
+  call        submit_evidence(
+                "GCOZRJHTJCFIM6ANUB3KF7JPZ2QZUP6TUSEHNH3HAZCV5EDYJXAYA4SN",
+                "2",
+                "0x35674fb0c2a9db1250bfa0c25e471ca76bcb4fcd1fb7c7b3a041e16d255eb5a5",
+              )
+  event topics ["evidence","GCOZRJHTJCFIM6ANUB3KF7JPZ2QZUP6TUSEHNH3HAZCV5EDYJXAYA4SN"]
+  event data   {"escrow_id":"2","evidence_hash":"0x35674fb0c2a9db1250bfa0c25e471ca76bcb4fcd1fb7c7b3a041e16d255eb5a5"}
+
+resolve — 31d924fb4758c12e2bb6760ec7618e7b7bb9d3e4e7e522216d3b5ed9da7be68d
+  ✓ no record contents in 3 layers (7900 bytes: envelope, result, meta)
+  public by design: SHA-256 of evidence/step7/dispute-escrow2/1-renter-report.txt (a2f2b070388cb7384d600e59201dadbb6cb21117b46a8fc66ada5d0ace9ed31b) is on chain here, as it should be
+  public by design: SHA-256 of evidence/step7/dispute-escrow2/2-renter-evidence.txt (91b2b04efb1caa2cd231482fbdae5c67a1662edd218720aa42cdd9b2fde56f18) is on chain here, as it should be
+  public by design: SHA-256 of evidence/step7/dispute-escrow2/3-owner-response.txt (35674fb0c2a9db1250bfa0c25e471ca76bcb4fcd1fb7c7b3a041e16d255eb5a5) is on chain here, as it should be
+  public by design: SHA-256 of evidence/step7/dispute-escrow2/4-arbiter-decision.txt (6b3d831bf5ec1652287446fa7a33ed7e89a68b4acd1bd0aa2a9e656381dc1d4b) is on chain here, as it should be
+  call        resolve(
+                "GARCWM5F3DSFZIVDRUEJGXI2M57PQVI2SSWUA2QDMTMESSAPTVTUF7II",
+                "2",
+                ["RefundRenter"],
+                "0x6b3d831bf5ec1652287446fa7a33ed7e89a68b4acd1bd0aa2a9e656381dc1d4b",
+              )
+  event topics ["transfer","CCX2EEVMWOWHY65NOZBZACBIVR2ICNE2G4F56Z5Q2RHAADS5QW7ZPO3C","GCLWFIHSNIJTJCEPUZBJKH77EHCQOLLZ75SU7PXWIEUZAIHNUZYKPFXW","USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"]
+  event data   "10000000"
+  event topics ["refunded","GCLWFIHSNIJTJCEPUZBJKH77EHCQOLLZ75SU7PXWIEUZAIHNUZYKPFXW"]
+  event data   {"amount":"10000000","escrow_id":"2","via":"resolve"}
+  event topics ["resolve","GARCWM5F3DSFZIVDRUEJGXI2M57PQVI2SSWUA2QDMTMESSAPTVTUF7II"]
+  event data   {"decision_hash":"0x6b3d831bf5ec1652287446fa7a33ed7e89a68b4acd1bd0aa2a9e656381dc1d4b","escrow_id":"2","outcome":["RefundRenter"]}
+
+issue3 — 49c63441d0b796212bbd76243535002751fda69b125d5cccec02d1adb588eada
+  ✓ no record contents in 3 layers (10260 bytes: envelope, result, meta)
+  call        issue(
+                "CCJ5THXRWTPIZKTP53ZFQZPE2VGRGEWVYCMPNB2F3HQWJVUL32G6RX6Y",
+                {"end":"1797724800","start":"1797120000"},
+                {"from":"1767225600","until":"1798761600"},
+                "0x03c4d0f3c8a2e6ab990f1f8695f938dee769e6465629fc95123ad966e3f44079",
+              )
+  event topics ["issue","GA6IZVBLAAOXPC3LAG4NPU242RAY4DV52QOA7R2STHJWY6EOWXTPQO2M","CCJ5THXRWTPIZKTP53ZFQZPE2VGRGEWVYCMPNB2F3HQWJVUL32G6RX6Y"]
+  event data   {"commitment":"0x03c4d0f3c8a2e6ab990f1f8695f938dee769e6465629fc95123ad966e3f44079","right_id":"3"}
+
+sale-offer — c15f5dba51e6bd2143cd36ac2d6983a1fc81d82093eae0a1211a9bc1d86ebdcf
+  ✓ no record contents in 3 layers (13528 bytes: envelope, result, meta)
+  call        create_sale_offer(
+                "GCITTASSRWQK7NZAUPDNJGN2E3PZTGQM25CAQTNB2YJP4NCOFKS5Y35C",
+                "1",
+                "10000000",
+                "32351003000832102996603504883056019899262633134545411102659681764147228445030",
+                65861551,
+              )
+  event topics ["approve","GCITTASSRWQK7NZAUPDNJGN2E3PZTGQM25CAQTNB2YJP4NCOFKS5Y35C","CCX2EEVMWOWHY65NOZBZACBIVR2ICNE2G4F56Z5Q2RHAADS5QW7ZPO3C","USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"]
+  event data   ["10000000",65861551]
+  event topics ["allow","GCITTASSRWQK7NZAUPDNJGN2E3PZTGQM25CAQTNB2YJP4NCOFKS5Y35C"]
+  event data   {"amount":"10000000","expiration_ledger":65861551}
+  event topics ["sale_off","GCITTASSRWQK7NZAUPDNJGN2E3PZTGQM25CAQTNB2YJP4NCOFKS5Y35C"]
+  event data   {"expires_ledger":65861551,"key_hash":"0xbce50667a68ff9edffb777b4fe97a5b0755b6d455f122f40896b954844dc38a6","next_secret_hash":"32351003000832102996603504883056019899262633134545411102659681764147228445030","offer_id":"3","price":"10000000","right_id":"3"}
+
+sale — f40ea79d93de0beeaef2e266673a03589814074cf7de64014643f403e5c31850
+  ✓ no record contents in 3 layers (17864 bytes: envelope, result, meta)
+  call        accept_sale(
+                "CCJ5THXRWTPIZKTP53ZFQZPE2VGRGEWVYCMPNB2F3HQWJVUL32G6RX6Y",
+                "3",
+                "10000000",
+                {"a":"0x04a55a967b1ec2bd…f7b72bec (96 bytes)","b":"0x111d97a581e92bfb…bcdb2e5e (192 bytes)","c":"0x1603701b9370bc6d…12db7e47 (96 bytes)"},
+                ["1704682706083006989762075420980528693148926750777710593476704769252894457977","49130542740748007724955970398907789975831050707474061977973847883446696243569","3","536808834490304044852374011478561576269","25353128675759565079509120164044901864","193036663563538731940897662926426089183","204171757515331695077932876347459937756","0","65740998","32351003000832102996603504883056019899262633134545411102659681764147228445030","34161030506380397084619981184208231138393002772125666631015155539714365273594"],
+              )
+  event topics ["transfer","GCITTASSRWQK7NZAUPDNJGN2E3PZTGQM25CAQTNB2YJP4NCOFKS5Y35C","CCJ5THXRWTPIZKTP53ZFQZPE2VGRGEWVYCMPNB2F3HQWJVUL32G6RX6Y","USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"]
+  event data   "10000000"
+  event topics ["transfer","CCJ5THXRWTPIZKTP53ZFQZPE2VGRGEWVYCMPNB2F3HQWJVUL32G6RX6Y","GCITTASSRWQK7NZAUPDNJGN2E3PZTGQM25CAQTNB2YJP4NCOFKS5Y35C"]
+  event data   {"commitment":"0x4b867544ae4d5e8411e64fd7b3f2730f58d7bc97969aad9a645516c97c7135fa","expires_at":null,"right_id":"3"}
+  event topics ["sale","CCJ5THXRWTPIZKTP53ZFQZPE2VGRGEWVYCMPNB2F3HQWJVUL32G6RX6Y","GCITTASSRWQK7NZAUPDNJGN2E3PZTGQM25CAQTNB2YJP4NCOFKS5Y35C"]
+  event data   {"commitment":"0x4b867544ae4d5e8411e64fd7b3f2730f58d7bc97969aad9a645516c97c7135fa","offer_id":"3","price":"10000000","right_id":"3"}
+
+issue4 — aef50c046137916140bd2435aeb27ac1d324ed80aee88130dba8b0aa3c68dcce
+  ✓ no record contents in 3 layers (10356 bytes: envelope, result, meta)
+  call        issue(
+                "CCJ5THXRWTPIZKTP53ZFQZPE2VGRGEWVYCMPNB2F3HQWJVUL32G6RX6Y",
+                {"end":"1798329600","start":"1797724800"},
+                {"from":"1767225600","until":"1798761600"},
+                "0x033f45746171ef5a5508039b5cf218eb4c23ca155fa1c15cc2d34e8ad0ea5dbe",
+              )
+  event topics ["issue","GA6IZVBLAAOXPC3LAG4NPU242RAY4DV52QOA7R2STHJWY6EOWXTPQO2M","CCJ5THXRWTPIZKTP53ZFQZPE2VGRGEWVYCMPNB2F3HQWJVUL32G6RX6Y"]
+  event data   {"commitment":"0x033f45746171ef5a5508039b5cf218eb4c23ca155fa1c15cc2d34e8ad0ea5dbe","right_id":"4"}
+
+issue5 — d27a9b0dfcfce5f0942090ed133130e5e40c7af4ca983d5c97490bbfbff12a8f
+  ✓ no record contents in 3 layers (10356 bytes: envelope, result, meta)
+  call        issue(
+                "CAOMRQREO33XBJW5F3Y6KS5M5B3RN4UT7GE6BV2XIGJ7AV5EAJXG4GIG",
+                {"end":"1797120000","start":"1796515200"},
+                {"from":"1767225600","until":"1798761600"},
+                "0x4cee841ec2cdf7181afc6b094fdc4056bb1addfc60979648e9c69aed358ca83e",
+              )
+  event topics ["issue","GA6IZVBLAAOXPC3LAG4NPU242RAY4DV52QOA7R2STHJWY6EOWXTPQO2M","CAOMRQREO33XBJW5F3Y6KS5M5B3RN4UT7GE6BV2XIGJ7AV5EAJXG4GIG"]
+  event data   {"commitment":"0x4cee841ec2cdf7181afc6b094fdc4056bb1addfc60979648e9c69aed358ca83e","right_id":"5"}
+
+swap-offer — 28fc8c011b16b4441a09537a2b5b72838a158f2bd0b3857a364e8bd956e6d0bc
+  ✓ no record contents in 3 layers (14312 bytes: envelope, result, meta)
+  call        offer_swap(
+                "CCJ5THXRWTPIZKTP53ZFQZPE2VGRGEWVYCMPNB2F3HQWJVUL32G6RX6Y",
+                "4",
+                "5",
+                "8312938132271909634797622443444211295988915916012038369709857630261237699986",
+                "2",
+                65869605,
+              )
+  event topics ["swap_off","CCJ5THXRWTPIZKTP53ZFQZPE2VGRGEWVYCMPNB2F3HQWJVUL32G6RX6Y"]
+  event data   {"expires_ledger":65869605,"give_right":"4","maker_key_hash":"0xdb114bea9cc56fd76dadf35d61897b2a77cf4bf2e38d9cb1069d04e518a1d7c7","maker_next_secret_hash":"8312938132271909634797622443444211295988915916012038369709857630261237699986","swap_id":"1","want_right":"5"}
+
+swap-accept — 43352dbdfe4d25778622ab281ce7a87c4e0b2c57e6277a718b22547a4b47c1b8
+  ✓ no record contents in 3 layers (13608 bytes: envelope, result, meta)
+  call        accept_swap(
+                "CAOMRQREO33XBJW5F3Y6KS5M5B3RN4UT7GE6BV2XIGJ7AV5EAJXG4GIG",
+                "1",
+                "23168312521508966336622346948275458231207868888316578895191055430996624887957",
+                "3",
+                {"a":"0x00620982f5230d3b…384199e1 (96 bytes)","b":"0x0778dea71718caff…7a4b29d2 (192 bytes)","c":"0x0232a0ea5a117993…4ddb9031 (96 bytes)"},
+                ["34797197953576991113024470853181381224794120540800240687756556435173128579134","47195723908256606750544474990270655436665036017683005807911805951523390928620","5","378543147851118400187472774769949862007","30502553031729042984864403906348871278","536808834490304044852374011478561576269","25353128675759565079509120164044901864","18446744073709551620","65749092","8312938132271909634797622443444211295988915916012038369709857630261237699986","9669176303364585399481946428269496451424125631837647712325631123533319014010"],
+              )
+  event topics ["swap_acc","CAOMRQREO33XBJW5F3Y6KS5M5B3RN4UT7GE6BV2XIGJ7AV5EAJXG4GIG"]
+  event data   {"expiry_ledger":65749092,"swap_id":"1","taker_key_hash":"0x78bc9e266a2ae94915016ff1dc47dde4ca2b025734f5ef1a525cbb71cc8dd349","taker_next_secret_hash":"23168312521508966336622346948275458231207868888316578895191055430996624887957"}
+
+swap-complete — 890857c4f5ac3e2513b5206ab6ed06b56839cbf2ddd5887bbac1702bf811ba00
+  ✓ no record contents in 3 layers (19268 bytes: envelope, result, meta)
+  call        complete_swap(
+                "CCJ5THXRWTPIZKTP53ZFQZPE2VGRGEWVYCMPNB2F3HQWJVUL32G6RX6Y",
+                "1",
+                {"a":"0x0cbefcc1408cb4ed…2fb648b1 (96 bytes)","b":"0x0b6c8745c6933fc0…a8e7f677 (192 bytes)","c":"0x0ea1ea5a5bf73614…6f664c6a (96 bytes)"},
+                ["1468729268944741737070336199356341484806599124927124780113743593634511084990","4146687009765731710790241540627840244142275361859191953170545304688183472716","4","536808834490304044852374011478561576269","25353128675759565079509120164044901864","378543147851118400187472774769949862007","30502553031729042984864403906348871278","18446744073709551621","65749115","23168312521508966336622346948275458231207868888316578895191055430996624887957","19473155882260382896793640458019177249260510518508997383540222789096181416558"],
+              )
+  event topics ["transfer","CAOMRQREO33XBJW5F3Y6KS5M5B3RN4UT7GE6BV2XIGJ7AV5EAJXG4GIG","CCJ5THXRWTPIZKTP53ZFQZPE2VGRGEWVYCMPNB2F3HQWJVUL32G6RX6Y"]
+  event data   {"commitment":"0x15608f522a4b313e373cdc7f7a112fa691bf8072682adcabff7f3de35ad2867a","expires_at":null,"right_id":"5"}
+  event topics ["transfer","CCJ5THXRWTPIZKTP53ZFQZPE2VGRGEWVYCMPNB2F3HQWJVUL32G6RX6Y","CAOMRQREO33XBJW5F3Y6KS5M5B3RN4UT7GE6BV2XIGJ7AV5EAJXG4GIG"]
+  event data   {"commitment":"0x2b0d6a67b7be90469e6c6ed78c23aceab8b2e83128821ed327e46a77b709426e","expires_at":null,"right_id":"4"}
+  event topics ["swap","CCJ5THXRWTPIZKTP53ZFQZPE2VGRGEWVYCMPNB2F3HQWJVUL32G6RX6Y","CAOMRQREO33XBJW5F3Y6KS5M5B3RN4UT7GE6BV2XIGJ7AV5EAJXG4GIG"]
+  event data   {"give_commitment":"0x2b0d6a67b7be90469e6c6ed78c23aceab8b2e83128821ed327e46a77b709426e","give_right":"4","swap_id":"1","want_commitment":"0x15608f522a4b313e373cdc7f7a112fa691bf8072682adcabff7f3de35ad2867a","want_right":"5"}
+
+Result
+  ✓ No inventory record value appears in any of these 17 mainnet transactions, at any layer scanned.
+  Records and secrets searched for (by file, never printed):
+  A transaction whose record or secret is not listed above was checked against the inventory values only.

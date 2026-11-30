@@ -6,8 +6,9 @@ Phase 1 evidence run recorded — the hashes below came back from the network, t
 typed in. The Phase 3 entries come from [`evidence-phase3.md`](./evidence-phase3.md), where
 each hash was copied from the run's log.
 
-**Phase 3 — browser proofs, passkeys and USDC payments** (in progress, testnet)
+**Phase 3 — browser proofs, passkeys and USDC payments** (mainnet pilot and testnet runs; start with the [evidence guide](./EVIDENCE_GUIDE.md))
 
+- [Phase 3 on mainnet: the pilot, every transaction](#phase-3-on-mainnet-the-pilot-every-transaction)
 - [the SEP-45 web-auth contract (passkey sign-in)](#phase-3-the-sep-45-web-auth-contract-passkey-sign-in)
 - [a signing bug caught on testnet, before mainnet](#phase-3-a-signing-bug-caught-on-testnet-before-mainnet)
 - [no function accepts a token, so a wrong token cannot be named](#phase-3-no-function-accepts-a-token-so-a-wrong-token-cannot-be-named)
@@ -34,8 +35,116 @@ each hash was copied from the run's log.
 
 ## Phase 3 — browser proofs, passkeys and USDC payments
 
-Phase 3 is in progress. These entries are on testnet; Step 7 adds the mainnet
-pilot and turns this part into the full Phase 3 guide.
+**Start with the one-page [evidence guide](./EVIDENCE_GUIDE.md).** This part
+has the detail behind it:
+- the mainnet pilot, every transaction;
+- then the testnet runs, with the cases that must fail.
+
+### Phase 3 on mainnet: the pilot, every transaction
+
+**Claim:** on Stellar Mainnet, the deployed contracts carried out a sale
+where the week and the USDC moved in one transaction, a rental paid out
+after the first night, a disputed rental resolved by the pilot arbiter with
+the evidence hashes on chain, and a swap of two weeks. Passkey wallets
+approved the sale and every step of the swap. All the weeks are sample
+rights, all the accounts are the builder's test accounts, and every payment
+is 1 USDC.
+
+| Contract | Address |
+| --- | --- |
+| Rights | [`CCX2EEVMWOWHY65NOZBZACBIVR2ICNE2G4F56Z5Q2RHAADS5QW7ZPO3C`](https://stellar.expert/explorer/public/contract/CCX2EEVMWOWHY65NOZBZACBIVR2ICNE2G4F56Z5Q2RHAADS5QW7ZPO3C), deployed in [`7f0259a2…40b7`](https://stellar.expert/explorer/public/tx/7f0259a2b936f5b9e632eca8df017983ac564ea17cef83860f796374336940b7) |
+| WebAuthn verifier | [`CCKJLWZ4FNJR4TUE2UKML33Z64Q4MTHSKRZQMRZRPEL53KA7BSAUDT6F`](https://stellar.expert/explorer/public/contract/CCKJLWZ4FNJR4TUE2UKML33Z64Q4MTHSKRZQMRZRPEL53KA7BSAUDT6F), deployed in [`b2028cf6…9a86`](https://stellar.expert/explorer/public/tx/b2028cf670e11c428fda78ab2cbfe8af977cfe4497717407bbfdf6162dbc9a86) |
+| SEP-45 web-auth | [`CBB42IY74EUFEDFIPO5CJD5K2KGUT4I3WZK3ISG74PA6V3FB3OPZI5NM`](https://stellar.expert/explorer/public/contract/CBB42IY74EUFEDFIPO5CJD5K2KGUT4I3WZK3ISG74PA6V3FB3OPZI5NM), deployed in [`c99af456…e9fa`](https://stellar.expert/explorer/public/tx/c99af4568e53b82a8127b7e22e18b202c6bf0567afb7d7e2f7f1a6111bc7e9fa) |
+| Deployment check | [check-deployment-mainnet-2026-11-28.txt](../evidence/step6/check-deployment-mainnet-2026-11-28.txt): the WASM hashes, issuer, arbiter, Circle USDC, the 1 USDC cap and the verification key |
+
+| Account | Role |
+| --- | --- |
+| [`GA6IZVBL…QO2M`](https://stellar.expert/explorer/public/account/GA6IZVBLAAOXPC3LAG4NPU242RAY4DV52QOA7R2STHJWY6EOWXTPQO2M) | issuer; signs with the Stellar CLI |
+| [`GARCWM5F…F7II`](https://stellar.expert/explorer/public/account/GARCWM5F3DSFZIVDRUEJGXI2M57PQVI2SSWUA2QDMTMESSAPTVTUF7II) | pilot arbiter; signs with the Stellar CLI |
+| [`GCOZRJHT…A4SN`](https://stellar.expert/explorer/public/account/GCOZRJHTJCFIM6ANUB3KF7JPZ2QZUP6TUSEHNH3HAZCV5EDYJXAYA4SN) | owner (Freighter) |
+| [`GCITTASS…Y35C`](https://stellar.expert/explorer/public/account/GCITTASSRWQK7NZAUPDNJGN2E3PZTGQM25CAQTNB2YJP4NCOFKS5Y35C) | buyer (Freighter) |
+| [`GCLWFIHS…PFXW`](https://stellar.expert/explorer/public/account/GCLWFIHSNIJTJCEPUZBJKH77EHCQOLLZ75SU7PXWIEUZAIHNUZYKPFXW) | renter (Freighter) |
+| [`CCJ5THXR…RX6Y`](https://stellar.expert/explorer/public/contract/CCJ5THXRWTPIZKTP53ZFQZPE2VGRGEWVYCMPNB2F3HQWJVUL32G6RX6Y) | passkey wallet A, created in [`d864b0ec…9b42`](https://stellar.expert/explorer/public/tx/d864b0ec078702a3faea82ae4a1301c0af31d91157fcbd8b3909ed7911d09b42) |
+| [`CAOMRQRE…G4GIG`](https://stellar.expert/explorer/public/contract/CAOMRQREO33XBJW5F3Y6KS5M5B3RN4UT7GE6BV2XIGJ7AV5EAJXG4GIG) | passkey wallet B, created on a second device in [`221c88ae…925d`](https://stellar.expert/explorer/public/tx/221c88aecae67acf5269bd081e461e62c388918f4f45faf99830a388241b925d) |
+| [`GAFUKNHZ…7NS4`](https://stellar.expert/explorer/public/account/GAFUKNHZH75WFSKROERLTKGBXRDP7ZYHKMIQPVJ5CICSYX32VFB67NS4) | fee account; the source of every passkey transaction |
+
+**The sale (week #3), passkey seller.**
+
+| Step | Transaction |
+| --- | --- |
+| Issued to wallet A | [`49c63441…eada`](https://stellar.expert/explorer/public/tx/49c63441d0b796212bbd76243535002751fda69b125d5cccec02d1adb588eada) |
+| Listed for sale at 1 USDC (passkey) | [`375cae61…51d9`](https://stellar.expert/explorer/public/tx/375cae61f8523dfd3d739eaa5ebb7d76126439d5cdcd317c1f55e901ca7a51d9) |
+| Buyer asks for the record | [`7dbce967…bbb4`](https://stellar.expert/explorer/public/tx/7dbce96795dc912c826bae3ba0068e8c2b98bd8cd07439ebcece157316fb9bb4) |
+| Buyer's offer | [`c15f5dba…bcdf`](https://stellar.expert/explorer/public/tx/c15f5dba51e6bd2143cd36ac2d6983a1fc81d82093eae0a1211a9bc1d86ebdcf) |
+| **Accepted by the passkey with a proof: the week and 1 USDC in one transaction** | [`f40ea79d…1850`](https://stellar.expert/explorer/public/tx/f40ea79d93de0beeaef2e266673a03589814074cf7de64014643f403e5c31850) |
+
+**What to look for:**
+- the wallet's `__check_auth` calls the WebAuthn verifier, whose `verify`
+  returns `true`;
+- USDC `transfer_from` moves 1 USDC from the buyer to wallet A;
+- the `transfer` and `sale` events show the week moving to the buyer, with
+  a new commitment.
+
+The proof's signals match the chain: the old commitment
+`0x03c4d0f3…4079`, the new one `0x4b867544…35fa` and the stored nullifier.
+Detail: [sale-week3-passkey-seller-mainnet-2026-11-29.txt](../evidence/step7/sale-week3-passkey-seller-mainnet-2026-11-29.txt).
+
+**The rental paid out after the first night (week #1, escrow #1).**
+
+| Step | Transaction |
+| --- | --- |
+| Issued to the owner | [`48e19bb0…0dc1`](https://stellar.expert/explorer/public/tx/48e19bb0bbe316f60a8357a8d5bddbe9e6cbd7479403edff5d4cd79888630dc1) |
+| Listed for rent | [`bcb848ac…8c94`](https://stellar.expert/explorer/public/tx/bcb848acba17636bfc28c6218ac08a734b14f5ddd5895028b6a56b1795b28c94) |
+| Renter's offer, check-in 2026-11-29 19:00 UTC | [`070d03ba…8803`](https://stellar.expert/explorer/public/tx/070d03ba91c0a348506d5c45b94671965b8ae8c8e9d32a4215a7c36b7adf8803) |
+| Accepted with a proof; 1 USDC into escrow #1 | [`3c0171cf…53c5`](https://stellar.expert/explorer/public/tx/3c0171cf47815810a45dc4f4b6d15110cca70024d479840eaf8d861d80cf53c5) |
+| **Collected by the owner, after check-in + 24 h** | _pending: from 2026-11-30 19:00 UTC_ |
+
+**The disputed rental (week #2, escrow #2), resolved by the arbiter.**
+
+| Step | Transaction | Hash on chain |
+| --- | --- | --- |
+| Issued to the owner | [`8fb3d276…ba0f`](https://stellar.expert/explorer/public/tx/8fb3d2769f2c42859f6be23396469361881c2885dbda5113f999dfd1dc42ba0f) | |
+| Listed for rent | [`c98ac6e8…38f1`](https://stellar.expert/explorer/public/tx/c98ac6e89b6b81895e09f7f659411929d2dbc385ebcf6ad31da57a36c63738f1) | |
+| Renter's offer, check-in 2026-11-29 19:30 UTC | [`d0afb5f4…9e90`](https://stellar.expert/explorer/public/tx/d0afb5f4c3ba4d3df1c397b42e72ed2d55ee5ca6d625eca7cdaf687bef9a9e90) | |
+| Accepted with a proof; 1 USDC into escrow #2 | [`1f5fe891…63bc`](https://stellar.expert/explorer/public/tx/1f5fe8914e43ef9145377a5f3df3b23fe6ab45e755e1fb8bcc34ea07773b63bc) | |
+| Renter reports a problem | [`79ad8091…0714`](https://stellar.expert/explorer/public/tx/79ad8091168e15973ca1cbb35da4d4d571ab99aa9ab2a8886f7d33e1c9c00714) | `a2f2b070…d31b` |
+| Renter's evidence | [`f9b74171…c8f2`](https://stellar.expert/explorer/public/tx/f9b7417187d9155dd6a3b118f7989ba1ff8e9484e5c3b547072624855f8bc8f2) | `91b2b04e…6f18` |
+| Owner's evidence | [`355895e9…ea7a`](https://stellar.expert/explorer/public/tx/355895e9de831250a3723439daf5a60e33ced8ee7b176aa7788e6cf90fadea7a) | `35674fb0…b5a5` |
+| **The arbiter's `resolve`: refund the renter** | [`31d924fb…e68d`](https://stellar.expert/explorer/public/tx/31d924fb4758c12e2bb6760ec7618e7b7bb9d3e4e7e522216d3b5ed9da7be68d) | `6b3d831b…1d4b` |
+
+**What to look for:** each hash is the SHA-256 of a file in
+[evidence/step7/dispute-escrow2/](../evidence/step7/dispute-escrow2/)
+(listed in its `SHA256SUMS`). The files are marked as pilot samples. The
+escrow ends `Refunded`, and the 1 USDC is back with the renter. Detail:
+[onchain-mainnet-2026-11-29.txt](../evidence/step7/dispute-escrow2/onchain-mainnet-2026-11-29.txt).
+
+**The swap (weeks #4 and #5), both sides passkey wallets.**
+
+| Step | Transaction |
+| --- | --- |
+| #4 issued to wallet A, #5 to wallet B | [`aef50c04…dcce`](https://stellar.expert/explorer/public/tx/aef50c046137916140bd2435aeb27ac1d324ed80aee88130dba8b0aa3c68dcce), [`d27a9b0d…2a8f`](https://stellar.expert/explorer/public/tx/d27a9b0dfcfce5f0942090ed133130e5e40c7af4ca983d5c97490bbfbff12a8f) |
+| A asks for #5's record | [`53a29f0e…74ec`](https://stellar.expert/explorer/public/tx/53a29f0e9b7fd255cdf7b620f7c54a87674ee6fd92fb8f8b883b85e2ee0d74ec) |
+| A offers #4 for #5 (swap #1) | [`28fc8c01…0bc`](https://stellar.expert/explorer/public/tx/28fc8c011b16b4441a09537a2b5b72838a158f2bd0b3857a364e8bd956e6d0bc) |
+| B asks for #4's record | [`68a27cdb…982f`](https://stellar.expert/explorer/public/tx/68a27cdb12c6db077c74128de280ccf6fb969b8b5bc6ccc990bb9895f1a7982f) |
+| B accepts with its proof | [`43352dbd…c1b8`](https://stellar.expert/explorer/public/tx/43352dbdfe4d25778622ab281ce7a87c4e0b2c57e6277a718b22547a4b47c1b8) |
+| **A completes: both proofs checked, both weeks move** | [`890857c4…ba00`](https://stellar.expert/explorer/public/tx/890857c4f5ac3e2513b5206ab6ed06b56839cbf2ddd5887bbac1702bf811ba00) |
+
+**What to look for:** one transaction carries two `transfer` events (#5 to
+wallet A, #4 to wallet B) and a `swap` event with both new commitments. No
+USDC moves. Detail:
+[swap-weeks4-5-passkeys-mainnet-2026-11-30.txt](../evidence/step7/swap-weeks4-5-passkeys-mainnet-2026-11-30.txt).
+
+**Nothing private on chain.** All 17 pilot transactions were checked while
+their events were still served:
+- [check-privacy](../evidence/privacy/2026-11-30-mainnet-pilot.txt): no
+  record contents, and of the dispute files only their hashes;
+- a [raw-byte scan](../evidence/privacy/2026-11-30-mainnet-pilot-sample-strings.txt)
+  for the sample details typed into the issuance forms.
+
+**Week descriptions.** Each pilot week has an attestation, signed by the
+issuer with `stellar message sign` (SEP-53), for example
+[`/api/attestation/3`](https://quietstay-mainnet.vercel.app/api/attestation/3).
+`/verify` checks it against the contract's `issuer()`.
 
 ### Phase 3: the SEP-45 web-auth contract (passkey sign-in)
 

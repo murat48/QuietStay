@@ -169,7 +169,7 @@ function phase3(): { section: string; contents: string } {
     .trim();
   const entries = headings(section).filter((h) => h.startsWith("### "));
   if (entries.length === 0) throw new Error(`${PHASE3_PATH} has no "### " entries`);
-  const contents = entries.map((h) => `- [${h.replace(/^###\s+Phase 3:\s*/, "")}](#${anchor(h)})`).join("\n");
+  const contents = entries.map((h) => `- [${h.replace(/^###\s+/, "").replace(/^Phase 3:\s*/, "")}](#${anchor(h)})`).join("\n");
   return { section: section + "\n", contents };
 }
 
@@ -350,7 +350,7 @@ Phase 1 evidence run recorded — the hashes below came back from the network, t
 typed in. The Phase 3 entries come from [\`evidence-phase3.md\`](./evidence-phase3.md), where
 each hash was copied from the run's log.
 
-**Phase 3 — browser proofs, passkeys and USDC payments** (in progress, testnet)
+**Phase 3 — browser proofs, passkeys and USDC payments** (mainnet pilot and testnet runs; start with the [evidence guide](./EVIDENCE_GUIDE.md))
 
 ${p3.contents}
 
