@@ -2830,6 +2830,16 @@ of the spec, the rest at the second review of `def5eb6`.
   - #6's listing went with the rental, so no week is listed now.
   - `GCLW…` may collect from 2026-12-15 00:00 UTC (03:00 TR).
   - Evidence: `evidence/step7/rental-week6-passkey-renter-mainnet-2026-11-30.txt`.
+- **Your decision (2026-12-01): Phase 3 stays on `phase3`, with no merge
+  into `main`.**
+  - GitHub's default branch is now `phase3`, so the repository's home page
+    shows the Phase 3 README.
+  - PR #2 (`phase3` → `main`) is closed without merging. `main` stays
+    Phase 2, and so does `quietstay.app`, which deploys Phase 2 code: its
+    `/swap`, `/stays` and `/api/network` answer 404.
+  - The mainnet and testnet demo projects deploy from `phase3`, as before.
+  - The move of `quietstay.app` to the mainnet project, if it happens,
+    needs no merge: that project already builds `phase3`.
 - Open:
   - Escrow #3: `GCLW…` collects from 2026-12-15 00:00 UTC.
   - An active listing, if wanted: #3 (buyer), #4 (wallet B) or #5
