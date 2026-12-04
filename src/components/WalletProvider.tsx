@@ -704,7 +704,8 @@ export function WalletButton() {
           <button onClick={() => setChoosing(true)} disabled={busy}>
             Use a passkey
           </button>
-          <button onClick={() => setCli(true)} disabled={busy} data-testid="cli-sign-in-open">
+          {/* Hidden from the header; the gated screens still offer "Sign in with the CLI". */}
+          <button onClick={() => setCli(true)} disabled={busy} data-testid="cli-sign-in-open" hidden>
             Use the CLI
           </button>
         </>

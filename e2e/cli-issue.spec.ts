@@ -87,7 +87,7 @@ test("the issuer signs in and issues with the CLI; the owner's browser gets the 
 
   // --- 1. the issuer signs in with the CLI -------------------------------------
   await settle(I, "/issue");
-  await I.getByTestId("cli-sign-in-open").click();
+  await I.getByTestId("gate-cli-sign-in").click();
   await I.getByTestId("cli-account").fill(issuer.publicKey());
   await I.getByTestId("cli-get-challenge").click();
   const command = await I.getByTestId("cli-command").inputValue({ timeout: 30_000 });
