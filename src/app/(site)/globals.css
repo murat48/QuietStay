@@ -477,6 +477,11 @@ details.tech > dl.facts {
 
 /* --- controls ----------------------------------------------------------- */
 
+/* The `hidden` attribute wins over the display rules below (button is inline-block). */
+[hidden] {
+  display: none !important;
+}
+
 button,
 .btn {
   font: inherit;
