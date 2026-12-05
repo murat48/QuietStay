@@ -32,18 +32,21 @@
  *   cost, and none can be the fee account's own as the source;
  * - the fee is at most 1 XLM on testnet, 0.5 XLM on mainnet;
  * - rate limits: 10 per IP per hour, 20 per smart wallet per day, 300 per day
- *   in total on testnet; 10, 10 and 50 on mainnet. Kept in the deployment's store. If the store cannot be reached,
- *   the route refuses rather than run unlimited;
+ *   in total on testnet; 100, 200 and 1000 on mainnet (raised 2026-12-05 for
+ *   the pilot, from 10, 10 and 50: every attempt counts, and the public RPC's
+ *   429s were using them up). Kept in the deployment's store. If the store
+ *   cannot be reached, the route refuses rather than run unlimited;
  * - and, against someone draining the fee account (2026-11-28):
  *   - a daily XLM budget: the fees of the day's sponsored transactions,
- *     counted at their most before each is sent, never pass 5 XLM on
- *     mainnet (100 on testnet). This is the bound that holds whatever else
- *     is tried: the account can lose at most that in a day;
+ *     counted at their most before each is sent, never pass 20 XLM on
+ *     mainnet (100 on testnet; mainnet was 5 until 2026-12-05). This is the
+ *     bound that holds whatever else is tried: the account can lose at most
+ *     that in a day, and never more than it holds;
  *   - wallet creation, open to anyone and the costliest call, is limited on
- *     its own: 2 per IP and 10 in all a day on mainnet (5 and 100 on testnet),
- *     so making new wallets does not get round the per-wallet limit;
+ *     its own: 100 per IP and 100 in all a day on mainnet (was 2 and 10
+ *     until 2026-12-05; 5 and 100 on testnet);
  *   - listing, unlisting, rental offers and record requests on one week: at
- *     most 6 a day on mainnet (20 on testnet), so a week cannot be put up and
+ *     most 100 a day on mainnet (was 6; 20 on testnet), so a week cannot be put up and
  *     taken down over and over. A call the contract would refuse (listing a
  *     week one does not hold, for one) fails its simulation and is never
  *     sent, so it costs nothing.
@@ -61,14 +64,15 @@ export const TESTNET_PASSPHRASE = "Test SDF Network ; September 2015";
 /** Lower on mainnet, where the fee account's few XLM are real (D18). */
 export const LIMITS = IS_MAINNET
   ? ({
-      perIpPerHour: 10,
-      perWalletPerDay: 10,
-      totalPerDay: 50,
+      // Raised 2026-12-05 for the pilot (see the header).
+      perIpPerHour: 100,
+      perWalletPerDay: 200,
+      totalPerDay: 1000,
       maxFeeStroops: 5_000_000n,
-      stroopsPerDay: 50_000_000,
-      walletsPerIpPerDay: 2,
-      walletsPerDay: 10,
-      perWeekPerDay: 6,
+      stroopsPerDay: 200_000_000,
+      walletsPerIpPerDay: 100,
+      walletsPerDay: 100,
+      perWeekPerDay: 100,
     } as const)
   : ({
       perIpPerHour: 10,

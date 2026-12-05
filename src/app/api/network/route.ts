@@ -5,7 +5,8 @@
  *   GET /api/network → { network, signing, attestations, passphrase, rpc, horizon, usdc, ids, missing, fee_route, issuer_key_on_server }
  *
  * Every value here is public: the network, contract ids, the fee account's
- * address. No secret and nothing derived from one is returned. The two
+ * address. No secret and nothing derived from one is returned: `rpc` is the
+ * endpoint's origin only, never its path, which may hold a key. The two
  * booleans only say whether the deployment's mode lets the server use an
  * issuer or fee key.
  */
@@ -38,7 +39,9 @@ export function GET(): Response {
     // Who signs them: the server's issuer key, or the issuer with the CLI.
     attestation_signing: ATTESTATION_SIGNING,
     passphrase: NETWORK_PASSPHRASE,
-    rpc: RPC_URL,
+    // Only the host: a provider's URL carries its API key in the path
+    // (STELLAR_RPC_URL, 2026-12-05), and that key is not public.
+    rpc: new URL(RPC_URL).origin,
     horizon: HORIZON_URL,
     usdc: USDC_CONTRACT_ID,
     ids: {

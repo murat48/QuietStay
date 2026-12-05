@@ -2840,7 +2840,29 @@ of the spec, the rest at the second review of `def5eb6`.
   - The mainnet and testnet demo projects deploy from `phase3`, as before.
   - The move of `quietstay.app` to the mainnet project, if it happens,
     needs no merge: that project already builds `phase3`.
+- **2026-12-05: a dedicated RPC, the fee route's limits raised.**
+  - The registry failed with "could not read right #N" and "Request failed
+    with status code 429": the public `mainnet.sorobanrpc.com` throttles
+    Vercel's shared egress. Four calls to `/api/inventory` in a row: one
+    200, three 502. Every week reads fine on chain.
+  - You set `STELLAR_RPC_URL` in Vercel to a Validation Cloud endpoint
+    (server only; the browser still uses the public one). Locally, the
+    inventory read through it three times in a row: 9 of 9 weeks each time.
+  - `/api/network` returned `rpc` whole, so the endpoint's key was public.
+    It now returns the origin only. Rotate the key in Validation Cloud and
+    update `STELLAR_RPC_URL`.
+  - Your decision: raise the mainnet fee route limits until the cause is
+    settled. Every attempt counts, whatever its outcome, so 429s and
+    refused simulations were using them up (a wallet hit 10 a day with 4
+    transactions on chain). Now: 100 per IP an hour, 200 per wallet and
+    1000 in all a day, 100 wallet creations per IP and 100 in all, 100
+    changes on one week, a 20 XLM daily budget (0.5 XLM a transaction, as
+    before). The fee account held 3.62 XLM; its balance is the final bound.
+  - A rental offer on a week that has started (#7, from 2026-12-05 00:00
+    UTC) is refused with `InvalidCheckIn` when the form's default check-in,
+    the week's start, is kept: the check-in must be now or later.
 - Open:
+  - Rotate the Validation Cloud key once the `/api/network` fix is live.
   - Escrow #3: `GCLW…` collects from 2026-12-15 00:00 UTC.
   - An active listing, if wanted: #3 (buyer), #4 (wallet B) or #5
     (wallet A) are free.
