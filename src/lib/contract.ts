@@ -36,6 +36,7 @@ import {
 import { toHex } from "./canonical";
 import { CONTRACT_ID, FEE_ACCOUNT, NETWORK_PASSPHRASE, RPC_URL, USDC_CONTRACT_ID, USDC_ISSUER, explorer } from "./config";
 import { explainFailure, isRightNotFound, type FailureEvent } from "./errors";
+import { inclusionFee } from "./inclusion-fee";
 import { RetryingServer } from "./rpc-server";
 
 export const server = new RetryingServer(RPC_URL);
@@ -430,7 +431,7 @@ export async function buildIssueEnvelope(params: {
   commitment: string;
 }): Promise<Transaction> {
   const account = await server.getAccount(params.issuer);
-  let tx = new TransactionBuilder(account, { fee: "100", networkPassphrase: NETWORK_PASSPHRASE })
+  let tx = new TransactionBuilder(account, { fee: await inclusionFee(server), networkPassphrase: NETWORK_PASSPHRASE })
     .addOperation(
       contract(CONTRACT_ID).call(
         "issue",

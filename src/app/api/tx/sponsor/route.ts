@@ -30,6 +30,7 @@ import {
 
 import { ConfigurationError, FEE_ACCOUNT, NETWORK_PASSPHRASE, feeSecret } from "@/lib/config";
 import { explainSimulationFailure, invokedContract, readInventory, readIssuer, server, submit } from "@/lib/contract";
+import { inclusionFee } from "@/lib/inclusion-fee";
 import { countInWindow } from "@/lib/once-store";
 import { serverAccount } from "@/lib/sep10";
 import { assertFeeKeyIsolated, checkSponsored, LIMITS, MAX_FEE_STROOPS, SponsorRefusal, weekActedOn, type Checked } from "@/lib/sponsor";
@@ -141,7 +142,9 @@ export async function POST(request: Request): Promise<Response> {
     await rateLimit(ip, checked);
 
     const account = await server.getAccount(feeAccount);
-    const tx = new TransactionBuilder(account, { fee: "100", networkPassphrase: NETWORK_PASSPHRASE })
+    // The network's current bid, not the minimum: a minimum bid waits out its
+    // time bound when the Soroban lane is full (src/lib/inclusion-fee.ts).
+    const tx = new TransactionBuilder(account, { fee: await inclusionFee(server), networkPassphrase: NETWORK_PASSPHRASE })
       .addOperation(Operation.invokeHostFunction({ func: checked.func, auth: checked.auth }))
       .setTimeout(120)
       .build();

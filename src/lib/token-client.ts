@@ -13,6 +13,7 @@
 import { Account, Address, Asset, BASE_FEE, Contract, Keypair, TransactionBuilder, nativeToScVal, rpc, scValToNative } from "@stellar/stellar-sdk";
 
 import { IS_MAINNET, NETWORK_PASSPHRASE, RPC_URL, USDC_CONTRACT_ID } from "./config";
+import { inclusionFee } from "./inclusion-fee";
 
 export type TokenName = "USDC" | "XLM";
 
@@ -62,7 +63,7 @@ export function topUpProblem(token: TokenName, amount: bigint, currentBalance: b
 export async function buildTopUp(token: TokenName, from: string, to: string, amount: bigint): Promise<string> {
   const s = server();
   const account = await s.getAccount(from);
-  const tx = new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase: NETWORK_PASSPHRASE })
+  const tx = new TransactionBuilder(account, { fee: await inclusionFee(s), networkPassphrase: NETWORK_PASSPHRASE })
     .addOperation(
       new Contract(tokenContract(token)).call(
         "transfer",
